@@ -1,9 +1,12 @@
 import { ipcMain, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
 import {
   appStateSnapshotSchema,
+  baseTemplateSchema,
+  controlSchemaForRole,
   internalOnboardingRequestSchema,
   requestSchemas,
 } from '../src/shared/ipc.schemas';
+import { CATALOG_KEYS, INTERACTION_KEYS } from '../src/shared/ipc.types';
 import type {
   AppStateSnapshot,
   IpcRequestMap,
@@ -11,7 +14,7 @@ import type {
   OnboardingAction,
   WindowRole,
 } from '../src/shared/ipc.types';
-import { INTERNAL_ONBOARDING_CHANNEL } from '../src/shared/ipc.types';
+import { INTERNAL_BASE_TEMPLATE_CHANNEL, INTERNAL_ONBOARDING_CHANNEL } from '../src/shared/ipc.types';
 import { WindowManager } from './window-manager';
 
 type RequestChannel = keyof IpcRequestMap;
@@ -19,10 +22,10 @@ type EventChannel = 'window:open' | 'window:control' | 'notify:os' | 'worker:tas
 type InvokeChannel = 'dialog:message' | 'dialog:file';
 
 export type IpcHandlers = {
-  [Channel in RequestChannel]?: (payload: IpcRequestMap[Channel], role: WindowRole) => unknown | Promise<unknown>;
+  [Channel in RequestChannel]?: (payload: IpcRequestMap[Channel], role: WindowRole, senderId: number) => unknown | Promise<unknown>;
 } & {
-  'dialog:message'?: (payload: IpcRequestMap['dialog:message'], role: WindowRole) => Promise<IpcResponseMap['dialog:message']>;
-  'dialog:file'?: (payload: IpcRequestMap['dialog:file'], role: WindowRole) => Promise<IpcResponseMap['dialog:file']>;
+  'dialog:message'?: (payload: IpcRequestMap['dialog:message'], role: WindowRole, senderId: number) => Promise<IpcResponseMap['dialog:message']>;
+  'dialog:file'?: (payload: IpcRequestMap['dialog:file'], role: WindowRole, senderId: number) => Promise<IpcResponseMap['dialog:file']>;
 };
 
 export interface OnboardingHandlers {
@@ -30,34 +33,19 @@ export interface OnboardingHandlers {
   advanceOnboarding: (action: OnboardingAction) => Promise<AppStateSnapshot>;
 }
 
-const windowRoles: WindowRole[] = [
-  'csharp-standard', 'csharp-modal', 'csharp-mdi', 'csharp-inherited', 'csharp-shaped',
-  'electron-native', 'electron-frameless', 'electron-linked', 'electron-overlay', 'electron-worker',
-];
+export interface WinFormsIpcHandlers {
+  getBaseTemplate: () => string;
+}
+
+const windowRoles: WindowRole[] = [...CATALOG_KEYS, ...INTERACTION_KEYS];
 
 const requiredRoles: Record<RequestChannel, readonly WindowRole[]> = {
   'window:open': ['home'],
-  'window:control': [
-    'csharp-standard', 'csharp-modal', 'csharp-mdi', 'csharp-inherited', 'csharp-shaped',
-    'electron-native', 'electron-frameless', 'electron-linked', 'electron-overlay', 'electron-worker',
-  ],
+  'window:control': ['home', ...windowRoles],
   'dialog:message': ['home', ...windowRoles],
   'dialog:file': ['home', ...windowRoles],
   'notify:os': ['home', ...windowRoles],
   'worker:task': ['home', 'electron-worker'],
-};
-
-const controlOperationsByRole: Record<Exclude<WindowRole, 'home'>, ReadonlySet<string>> = {
-  'csharp-standard': new Set(['open-extra', 'text', 'close']),
-  'csharp-modal': new Set(['result', 'close']),
-  'csharp-mdi': new Set(['mdi-event', 'close']),
-  'csharp-inherited': new Set(['template-toggle', 'open-extra', 'close']),
-  'csharp-shaped': new Set(['shape-radius', 'close']),
-  'electron-native': new Set(['pin', 'maximize', 'minimize', 'restore', 'close']),
-  'electron-frameless': new Set(['title-style', 'minimize', 'maximize', 'close']),
-  'electron-linked': new Set(['detach', 'reset', 'close']),
-  'electron-overlay': new Set(['opacity', 'pass5s', 'close']),
-  'electron-worker': new Set(['reveal', 'hide', 'close']),
 };
 
 let handlersRegistered = false;
@@ -87,6 +75,7 @@ export const registerIpcHandlers = (
   manager: WindowManager,
   handlers: IpcHandlers,
   onboardingHandlers?: OnboardingHandlers,
+  winFormsHandlers?: WinFormsIpcHandlers,
 ): void => {
   if (handlersRegistered) throw new Error('معالجات IPC اتسجلت قبل كده.');
   handlersRegistered = true;
@@ -96,19 +85,16 @@ export const registerIpcHandlers = (
     ipcMain.on(channel, (event, payload: unknown) => {
       const request = authorizeAndParse(manager, channel, event, payload);
       if (!request) return;
-      if (channel === 'window:control') {
-        const control = request.payload as IpcRequestMap['window:control'];
-        if (request.role === 'home' || !controlOperationsByRole[request.role].has(control.op)) {
+      if (channel === 'window:control' && !controlSchemaForRole(request.role).safeParse(request.payload).success) {
           console.warn(`رُفض أمر تحكم غير مسموح للدور ${request.role}.`);
           return;
-        }
       }
-      const handler = handlers[channel] as ((value: unknown, role: WindowRole) => unknown) | undefined;
+      const handler = handlers[channel] as ((value: unknown, role: WindowRole, senderId: number) => unknown) | undefined;
       if (!handler) {
         console.warn(`القناة ${channel} لسه ملهاش خدمة مرتبطة.`);
         return;
       }
-      void Promise.resolve(handler(request.payload, request.role)).catch(() => {
+      void Promise.resolve(handler(request.payload, request.role, event.sender.id)).catch(() => {
         console.error(`حصل فشل داخلي أثناء تنفيذ ${channel}.`);
       });
     });
@@ -119,9 +105,9 @@ export const registerIpcHandlers = (
     ipcMain.handle(channel, async (event, payload: unknown) => {
       const request = authorizeAndParse(manager, channel, event, payload);
       if (!request) throw new Error('الطلب مرفوض أو بياناته غير صالحة.');
-      const handler = handlers[channel] as ((value: unknown, role: WindowRole) => Promise<unknown>) | undefined;
+      const handler = handlers[channel] as ((value: unknown, role: WindowRole, senderId: number) => Promise<unknown>) | undefined;
       if (!handler) throw new Error(`القناة ${channel} غير متاحة حاليًا.`);
-      return handler(request.payload, request.role);
+      return handler(request.payload, request.role, event.sender.id);
     });
   }
 
@@ -143,5 +129,11 @@ export const registerIpcHandlers = (
       console.error('فشل تنفيذ طلب داخلي للتهيئة.');
       throw new Error('تعذر تنفيذ طلب التهيئة.');
     }
+  });
+
+  ipcMain.handle(INTERNAL_BASE_TEMPLATE_CHANNEL, (event) => {
+    const role = manager.roleForSender(event.sender, event.senderFrame);
+    if (role !== 'csharp-inherited' || !winFormsHandlers) throw new Error('الطلب مرفوض.');
+    return baseTemplateSchema.parse(winFormsHandlers.getBaseTemplate());
   });
 };

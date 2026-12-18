@@ -8,6 +8,7 @@ export default defineConfig({
     target: 'chrome108',
     outDir: 'dist/renderer',
     emptyOutDir: true,
+    cssMinify: false,
   },
   server: {
     host: '127.0.0.1',

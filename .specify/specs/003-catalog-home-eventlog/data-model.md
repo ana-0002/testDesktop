@@ -8,6 +8,8 @@
 export type CatalogGroup = 'winforms' | 'electron' | 'interactions';
 export type BadgeKind = 'simulation' | 'native-window' | 'os-interaction' | 'inapp-ui';
 export type UniquenessPolicy = 'multi-instance' | 'single-per-parent' | 'multi-template-pair' | 'singleton-focus' | 'stateless-action';
+export type InteractionKey = 'dialog-message' | 'dialog-file' | 'notify-os' | 'toast-inapp';
+export type CatalogEntryKey = CatalogKey | InteractionKey;
 
 export interface CodeSample {
   layer: 'WinForms' | 'Main' | 'Renderer' | 'React' | 'utilityProcess';
@@ -16,7 +18,7 @@ export interface CodeSample {
 
 export interface CatalogEntry {
   id: string;                       // 'W01'..'W10' | 'D01'..'D04'
-  key: CatalogKey;                  // مثال: 'csharp-mdi', 'dialog-message'
+  key: CatalogEntryKey;             // مفتاح نافذة أو عائلة تفاعل
   group: CatalogGroup;
   title: string;                    // الاسم العربي
   subtitleEn: string;               // الاسم التقني بالإنجليزية
@@ -50,11 +52,12 @@ export interface CatalogEntry {
 ```typescript
 export interface LogEntry {
   id: string;        // معرّف فريد للسطر
-  ts: string;        // HH:mm:ss.SSS
-  reqId?: number;    // رقم الربط # مثل 42
+  ts: string;        // طابع زمني بصيغة ISO 8601
+  reqId: string;     // رقم الربط لعرضه بالشكل #23
   source: string;    // مثال: 'W01:17' أو 'D02' أو 'SYSTEM'
-  type: string;      // مثال: 'window.opened' | 'form.text' | 'file.selected'
+  type: string;      // نوع الحدث
   text: string;      // نص صريح غير منسّق بـ HTML
-  severity: 'info' | 'success' | 'warning' | 'error';
 }
 ```
+
+السجل بيتحفظ في ذاكرة `Main` بحد أقصى 500 حدث، وبيتبعث عبر `console:log`؛ مفيش كتابة تلقائية لملفات أو لمسارات محلية.

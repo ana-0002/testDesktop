@@ -20,16 +20,21 @@
 
 ```typescript
 export interface EnvironmentReport {
-  platform: NodeJS.Platform;          // 'win32' في الهدف الرسمي
-  arch: 'ia32' | 'x64' | string;
+  platform: string;
+  arch: string;
   osRelease: string;
-  electronVersion: string;            // '22.3.27'
-  chromiumVersion: string;            // '108.x'
+  electronVersion: string;
+  chromiumVersion: string;
   nodeVersion: string;
-  supportsNotifications: boolean;
-  supportsTransparency: boolean;
-  realmReady: boolean;
+  displaySession: 'x11' | 'wayland' | 'unknown' | 'not-applicable';
+  capabilities: {
+    notifications: 'native' | 'simulated' | 'unavailable';
+    transparency: 'native' | 'simulated' | 'unavailable';
+    realm: 'native' | 'unavailable';
+  };
   compatible: boolean;
   incompatibilityReasons: string[];   // رسائل عربية واضحة للمستخدم
 }
 ```
+
+لحد اكتمال تأهيل `T102`، `capabilities.realm` لازم تفضل `unavailable`؛ وجود الحقل أو اكتشاف تثبيت محلي مش دليل تأهيل على أهداف المصفوفة.

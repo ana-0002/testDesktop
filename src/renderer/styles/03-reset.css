@@ -1,0 +1,45 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin-block: 0;
+  margin-inline: 0;
+}
+
+html,
+body,
+#root {
+  min-block-size: 100%;
+}
+
+body {
+  background-color: hsl(var(--surface-canvas));
+  color: hsl(var(--ink-primary));
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+:focus-visible {
+  outline: var(--focus-width) solid hsl(var(--focus-ring));
+  outline-offset: var(--focus-offset);
+}
+
+button,
+input,
+select,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}

@@ -9,17 +9,28 @@
   },
   "scripts": {
     "check:frozen-stack": "node scripts/check-frozen-stack.mjs",
-    "build": "npm run check:frozen-stack && vite build && node scripts/build-electron.mjs",
+    "build": "npm run check:frozen-stack && vite build && npm run audit:css && node scripts/build-electron.mjs",
     "dev": "node scripts/dev.mjs",
-    "start": "electron ."
+    "start": "electron .",
+    "qualify:realm": "electron scripts/qualify-realm.cjs",
+    "audit:units": "node scripts/audit-css.mjs units",
+    "audit:colors": "node scripts/audit-css.mjs colors",
+    "audit:physical": "node scripts/audit-css.mjs physical",
+    "audit:cascade": "node scripts/audit-css.mjs cascade",
+    "audit:css": "node scripts/audit-css.mjs css",
+    "test": "vitest run"
   },
   "dependencies": {
     "react": "18.2.0",
     "react-dom": "18.2.0",
     "react-resizable-panels": "2.1.7",
+    "react-router-dom": "6.28.2",
     "zod": "3.23.8"
   },
   "devDependencies": {
+    "@testing-library/dom": "9.3.4",
+    "@testing-library/react": "14.3.1",
+    "@testing-library/user-event": "14.5.2",
     "@types/node": "16.18.126",
     "@types/react": "18.2.79",
     "@types/react-dom": "18.2.25",
@@ -27,9 +38,11 @@
     "autoprefixer": "10.4.20",
     "electron": "22.3.27",
     "esbuild": "0.21.5",
+    "jsdom": "22.1.0",
     "postcss": "8.5.35",
     "tailwindcss": "3.4.17",
     "typescript": "5.4.5",
-    "vite": "4.5.14"
+    "vite": "4.5.14",
+    "vitest": "0.34.6"
   }
 }

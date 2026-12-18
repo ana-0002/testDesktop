@@ -11,12 +11,23 @@ export const CATALOG_KEYS = [
   'electron-worker',
 ] as const;
 
+export const INTERACTION_KEYS = [
+  'dialog-message',
+  'dialog-file',
+  'notify-os',
+  'toast-inapp',
+] as const;
+
 export type CatalogKey = (typeof CATALOG_KEYS)[number];
+export type InteractionKey = (typeof INTERACTION_KEYS)[number];
+export type CatalogEntryKey = CatalogKey | InteractionKey;
 export type AppState = 'boot' | 'environment-check' | 'terms' | 'login' | 'setup' | 'workbench' | 'failure';
-export type WindowRole = 'home' | CatalogKey;
+export type WindowRole = 'home' | CatalogEntryKey;
 export type Direction = 'rtl' | 'ltr';
 export type ColorTheme = 'light' | 'dark';
 export type StructuralStyle = 'winforms-classic' | 'electron-modern' | 'compact-workbench' | 'high-clarity';
+export type BaseTemplate = 'classic' | 'modern-base';
+export type ModalChoice = 'OK' | 'Cancel' | 'Retry';
 
 export type Control =
   | { op: 'open-extra' }
@@ -115,8 +126,9 @@ export interface AppStateSnapshot {
 }
 
 export interface LabApi {
-  openWindow: (key: CatalogKey) => void;
+  openWindow: (key: CatalogEntryKey) => void;
   sendControl: (command: Control) => void;
+  onWindowCommand: (callback: (command: Control) => void) => () => void;
   showMessage: (request: MessageReq) => Promise<MessageResult>;
   openFileDialog: (request: FileReq) => Promise<FileResult>;
   sendNotification: (notice: Notice) => void;
@@ -125,6 +137,7 @@ export interface LabApi {
   onConsoleLog: (callback: (entry: LogEntry) => void) => () => void;
   getAppBootState: () => Promise<AppStateSnapshot>;
   advanceOnboarding: (action: OnboardingAction) => Promise<AppStateSnapshot>;
+  getInheritedTemplate: () => Promise<BaseTemplate>;
 }
 
 export type OnboardingAction =
@@ -138,9 +151,10 @@ export type InternalOnboardingRequest =
   | { op: 'advance'; action: OnboardingAction };
 
 export const INTERNAL_ONBOARDING_CHANNEL = 'internal:onboarding' as const;
+export const INTERNAL_BASE_TEMPLATE_CHANNEL = 'internal:base-template' as const;
 
 export interface IpcRequestMap {
-  'window:open': { key: CatalogKey };
+  'window:open': { key: CatalogEntryKey };
   'window:control': Control;
   'dialog:message': MessageReq;
   'dialog:file': FileReq;
@@ -153,4 +167,4 @@ export interface IpcResponseMap {
   'dialog:file': FileResult;
 }
 
-export type IpcChannel = keyof IpcRequestMap | 'console:log';
+export type IpcChannel = keyof IpcRequestMap | 'console:log' | 'window:command';

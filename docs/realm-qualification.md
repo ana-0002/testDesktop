@@ -1,6 +1,6 @@
 # سجل تأهيل Realm والاعتمادات الأصلية
 
-- **الحالة:** مفتوح؛ لم يبدأ التأهيل العملي.
+- **الحالة:** مفتوح؛ مفيش صف في مصفوفة الدعم اتأهل. فيه تجربة استكشافية على Debian `13` موضحة تحت، لكنها مش بديل عن التأهيل المطلوب.
 - **الستاك المستهدف:** Electron `22.3.27` وNode `16.17.x`.
 - **مصدر الأهداف:** [`platform-support-matrix.md`](./platform-support-matrix.md).
 - **قاعدة التثبيت:** مايتثبتش رقم نهائي لـ`realm` أو`@electron/rebuild` في `package.json` أو ملف القفل قبل نجاح دورة التأهيل على كل هدف.
@@ -30,10 +30,28 @@
 
 - Electron `22.3.27` بيضم Node.js `16.17.1`، وده إصدار التشغيل الفعلي للتطبيق ([سجل إصدار Electron الرسمي](https://releases.electronjs.org/release/v22.3.27)).
 - نسختا Realm `12.14.2` و`12.15.0` بتعلنا `node >=18` في ملف الحزمة؛ عشان كده مش مرشحين مطابقين للستاك الحالي من غير قرار رسمي بتغيير المتطلب، وده غير معتمد ([Realm 12.14.2](https://github.com/realm/realm-js/blob/v12.14.2/packages/realm/package.json)، [Realm 12.15.0](https://github.com/realm/realm-js/blob/v12.15.0/packages/realm/package.json)). ده ما يثبتش إن كل إصدارات Realm الأقدم غير متوافقة؛ لازم فحص metadata وتأهيل كل مرشح على حدة.
-- metadata الحزمة المنشورة لـRealm `11.10.2` بتعلن `node >=13` و`npm >=7`؛ وده يطابق الحد الأدنى المعلن لبيئة Node `16.17.x` وnpm المرفق بها، فتبقى **مرشح تأهيل أولي** فقط، مش نسخة معتمدة ولا دليل تشغيل داخل Electron ([Realm 11.10.2 على npm](https://www.npmjs.com/package/realm/v/11.10.2)).
+- metadata الحزمة المنشورة لـRealm `11.10.2` بتعلن `node >=13` و`npm >=7` وN-API `5`، وسكربت التثبيت بيحاول تنزيل prebuild وبعدين يبني عبر `cmake-js` عند الحاجة؛ وده يخليها **مرشح تأهيل أولي** مناسب للمراجعة على Node `16.17.x`، مش نسخة معتمدة ولا دليل تشغيل داخل Electron ([Realm 11.10.2 على npm](https://www.npmjs.com/package/realm/v/11.10.2)). لازم نتأكد عمليًا إن كل حزمة prebuild موجودة للهدف، أو إن البناء البديل ممكن، وإن الإضافة بتتحمل وتشتغل فعلًا.
 - ملف Realm `12.0.0` ما بيحددش حدًا أدنى في `engines.node`، وبيعلن N-API `6` وأوامر prebuild تشمل `ia32`؛ بالتالي هو **مرشح فحص أولي فقط**. غياب حد `engines` ووجود N-API أو أمر بناء مش دليل تشغيل مع Electron `22.3.27`، ولا دليل توفر/نجاح الحزمة لكل OS/معمارية ([مصدر Realm 12.0.0](https://github.com/realm/realm-js/blob/v12.0.0/packages/realm/package.json)).
 - سلسلة `@electron/rebuild` `4.x` بتطلب Node `>=22.12.0` حسب سجل الإصدار، فمش مناسبة لبيئة البناء المجمّدة Node `16.17.x` ([سجل إصدارات electron/rebuild](https://github.com/electron/rebuild/releases)). ملف مصدر `3.7.2` بيعلن `node >=12.13.0` وبيستخدم Electron `22.x` في اعتماديات التطوير، فده **مرشح بحث للتأهيل فقط** مش نسخة معتمدة ([مصدر 3.7.2](https://github.com/electron/rebuild/blob/v3.7.2/package.json)).
 - ما اتثبتش أي إصدار من Realm أو `@electron/rebuild` في المشروع بناءً على الفحص ده؛ لازم مراجعة ملف الحزمة المنشور، ثم التأهيل العملي على كل صف في المصفوفة قبل تثبيت النسخة النهائية.
+
+## تجربة استكشافية خارج مصفوفة الدعم
+
+اتعملت التجربة على مضيف Debian GNU/Linux `13` (`x64`) بجلسة X11، باستخدام Node `16.17.1` الرسمي بعد التحقق من بصمته المنشورة، وnpm `8.15.0`، وElectron `22.3.27`. البيئة دي مش Ubuntu `26.04`، وما بتأهلش أي صف من صفوف المصفوفة.
+
+- `@electron/rebuild@3.7.2` رجّع نجاح إعادة البناء. مع `realm@11.10.2` نجح سكربت [`qualify-realm.cjs`](../scripts/qualify-realm.cjs) في إنشاء قاعدة مؤقتة، والكتابة والقراءة، والإغلاق، وإعادة الفتح والقراءة، والإغلاق، وخرجت عملية Electron برمز `0`.
+- مع `realm@12.0.0` نجحت عمليات القاعدة نفسها، لكن عملية Electron انهارت بعد الإغلاق بإشارة `SIGSEGV` ورمز خروج `1`؛ النسخة دي مرفوضة كمرشح حاليًا.
+- ده دليل استكشافي على Debian `13` بس، ومش نتيجة تأهيل Ubuntu `26.04`، ولا جلسة Wayland، ولا Windows أو macOS. عشان كده ما اتثبتش أي من النسختين في `package.json` أو ملف القفل، وفضلت كل خلايا المصفوفة `لم يُختبر`.
+
+لتكرار اختبار قاعدة البيانات على جهاز تأهيل مطابق بعد تثبيت نسخة مرشحة من Realm وإعادة بنائها، شغّل من جذر المشروع: `npm run qualify:realm`.
+
+## مسار runners المقترح
+
+مراجعة صور GitHub Actions الرسمية بتوضح إن فيه runner مستضاف بـUbuntu `26.04` على `x64`، وإن صورة `xcode-27` بتعمل على macOS `27` بمعمارية Apple Silicon. ده ممكن يغطي مبدئيًا `LINUX-X11-X64` و`LINUX-WAYLAND-X64` بعد تجهيز الجلستين، وكمان `MACOS-ARM64` ([قائمة runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)، [إعلان xcode-27](https://github.blog/changelog/2026-10-15-xcode-27-runner-image-generally-available/)).
+
+الصور القياسية المدرجة حاليًا ما بتوفرش Windows 11 `26H2` على `x64` ولا macOS `27` على Intel؛ المعروض Windows Server `2025`/`2022` وmacOS `26` Intel. دول مش بدائل مطابقة للأهداف المعتمدة، فمحتاجين runners ذاتية الاستضافة مطابقة لهدفَي `WIN-X64`/`WIN-IA32` و`MACOS-X64`، أو اعتماد مالك المشروع لتغيير المصفوفة.
+
+جهزت workflow يدوي في [`.github/workflows/realm-qualification.yml`](../.github/workflows/realm-qualification.yml): بيستخدم Ubuntu `26.04` و`xcode-27` المستضافين، وبيستنى labels ذاتية `lab-win11-26h2-x64` و`lab-macos-27-intel-x64` لهدفي Windows/macOS Intel. بيفصل جلسة X11 عن Weston Wayland، وبيحفظ سجل النظام ونتيجة اختبار Realm كـartifacts. أفعال GitHub متثبتة ببصمات commit كاملة، وصلاحية `GITHUB_TOKEN` مقتصرة على قراءة محتوى المستودع. الـworkflow لسه ما اتشغّلاش؛ مستودع الجلسة مش مسجل دخول على `gh`، والـlabels الذاتية لسه مش متوفرة، فمفيش نتيجة أو دليل تأهيل ناتج عنه. الـrunner الذاتي لازم يكون محدّث بما يكفي لتشغيل أفعال Node `24` (الإصدار `2.327.1` أو أحدث) حسب [متطلبات setup-node الرسمية](https://github.com/actions/setup-node/blob/v7.1.0/README.md).
 
 ## حدود البيئة الحالية
 

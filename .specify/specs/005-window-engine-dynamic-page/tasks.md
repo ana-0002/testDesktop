@@ -7,10 +7,10 @@
 
 ## المرحلة أ: السياسات وسجل الأدوات (`T-ZOD`)
 
-- [ ] **`T501`** — تعريف مصفوفة `AllowedUI`، سياسات النسخ وحساب الـ `slot` لكل مفتاح في `electron/window-policies.ts`.
+- [x] **`T501`** — تعريف مصفوفة `AllowedUI`، سياسات النسخ وحساب الـ `slot` لكل مفتاح في `electron/window-policies.ts`.
   - **الملفات:** `electron/window-policies.ts`
   - **تغطّي:** `FR-001`, `Q-005-01`
-- [ ] **`T502`** `[P]` — بناء `PLAYGROUND_REGISTRY` ومخططات التحقق `T-ZOD` لكل الأدوات والأوامر المسموحة للأدوار في `src/shared/playground-registry.ts` وربطها بـ `ipc-guard.ts`.
+- [x] **`T502`** `[P]` — بناء `PLAYGROUND_REGISTRY` ومخططات التحقق `T-ZOD` لكل الأدوات والأوامر المسموحة للأدوار في `src/shared/playground-registry.ts` وربطها بـ `ipc-guard.ts`.
   - **الملفات:** `src/shared/playground-registry.ts`, `src/shared/ipc.schemas.ts`, `electron/ipc-guard.ts`
   - **تغطّي:** `FR-006`, `NFR-002`, `EC-003`, `AC-005-02`
 
@@ -18,10 +18,10 @@
 
 ## المرحلة ب: محرك `WindowManager`
 
-- [ ] **`T503`** `[D: T501, T502]` — تنفيذ `WindowManager` الكامل: `reserve -> loadFile -> active -> closed`، معالجة الطلبات المتزامنة، شرط الهوية `byKey.get(slot) === id`، دالة `disposeFor(id)`، وتنظيف فشل التحميل.
+- [x] **`T503`** `[D: T501, T502]` — تنفيذ `WindowManager` الكامل: `reserve -> loadFile -> active -> closed`، معالجة الطلبات المتزامنة، شرط الهوية `byKey.get(slot) === id`، دالة `disposeFor(id)`، وتنظيف فشل التحميل.
   - **الملفات:** `electron/window-manager.ts`
   - **تغطّي:** `FR-001`, `FR-002`, `FR-003`, `EC-001`, `EC-002`, `AC-005-01`
-- [ ] **`T504`** `[D: T503]` — ربط قناتي `window:open` و`window:control` بمحرك `WindowManager` مع التأكد من إرجاع نتائج الحالة المرصودة فعليًا للـ `event-logger.ts`.
+- [x] **`T504`** `[D: T503]` — ربط قناتي `window:open` و`window:control` بمحرك `WindowManager` مع التأكد من إرجاع نتائج الحالة المرصودة فعليًا للـ `event-logger.ts`.
   - **الملفات:** `electron/main.ts`, `electron/ipc-guard.ts`, `electron/window-manager.ts`
   - **تغطّي:** `FR-007`, `EC-003`
 
@@ -29,10 +29,10 @@
 
 ## المرحلة ج: التوجيه والقالب الموحد `DynamicWindowPage`
 
-- [ ] **`T505`** `[D: T503]` — ضبط `HashRouter` في `src/renderer/App.tsx` لتمييز `/` و`#/window/:key`، وبناء شاشة رفض المفتاح المجهول `UnknownWindowView` برسالة عربية وزر رجوع.
+- [x] **`T505`** `[D: T503]` — ضبط `HashRouter` في `src/renderer/App.tsx` لتمييز `/` و`#/window/:key`، وبناء شاشة رفض المفتاح المجهول `UnknownWindowView` برسالة عربية وزر رجوع.
   - **الملفات:** `src/renderer/App.tsx`, `src/renderer/pages/UnknownWindowView.tsx`
   - **تغطّي:** `FR-004`, `FR-005`, `AC-005-04`
-- [ ] **`T506`** `[D: T502, T505]` — بناء `DynamicWindowPage.tsx` بالأجزاء الأربعة الإلزامية (التعريف والشارة، الاستخدام الواقعي، حاوية التجربة الحية من `PLAYGROUND_REGISTRY`، ومقارنة الشيفرة `CodeCompare.tsx` المعزولة بـ `.ltr-isolate`).
+- [x] **`T506`** `[D: T502, T505]` — بناء `DynamicWindowPage.tsx` بالأجزاء الأربعة الإلزامية (التعريف والشارة، الاستخدام الواقعي، حاوية التجربة الحية من `PLAYGROUND_REGISTRY`، ومقارنة الشيفرة `CodeCompare.tsx` المعزولة بـ `.ltr-isolate`).
   - **الملفات:** `src/renderer/pages/DynamicWindowPage.tsx`, `src/renderer/components/CodeCompare.tsx`
   - **تغطّي:** `FR-006`, `NFR-001`, `AC-005-03`, `DS-13`
 

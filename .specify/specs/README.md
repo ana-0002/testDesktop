@@ -14,7 +14,7 @@
                         └─→ 009 → 010
 ```
 
-> **بوابة إجبارية:** `001` و`002` بوابتان أساسيتان — ممنوع أي شغل في `003`–`010` يبدأ قبل إغلاق عقود الأساس ونظام التصميم وبواباتهما.
+> **بوابة الإصدار:** `001` و`002` بوابتان أساسيتان. بطلب صريح من مالك المشروع، مسموح مؤقتًا استكمال التنفيذ البرمجي مع بقاء `001/T102` مؤجلة؛ ده لا يغلق المواصفات ولا يسمح بإعلان توافق أو إصدار. أي قدرة تعتمد على Realm لازم تظهر كغير متاحة لحد التأهيل الكامل.
 
 ---
 
@@ -44,11 +44,11 @@
 | الرقم | المجلد والمواصفة | الاعتماديات | المخرجات الرئيسية | الحالة |
 | :--- | :--- | :--- | :--- | :--- |
 | **001** | [`001-foundation-shell-security`](./001-foundation-shell-security/spec.md) | — | الستاك المجمّد، حدود Main/Preload/Renderer، عقود IPC السبع، مصفوفة المنصات، تأهيل Realm، محول القدرات، آلة الحالات السبع | `معتمدة للتنفيذ` |
-| **002** | [`002-design-system-themes-layouts`](./002-design-system-themes-layouts/spec.md) | `001` | نظام التصميم (`DS-01`–`DS-13`)، مصفوفة `4×2` سمات، القوالب الثلاثة (WCO + Fallback)، `ThemeDock`، فحوصات CSS الآلية (`QG-01`–`QG-05`) | `محجوبة على 001` |
-| **003** | [`003-catalog-home-eventlog`](./003-catalog-home-eventlog/spec.md) | `001, 002` | `windows-catalog.ts`، شريط الأقسام الثلاثة، شبكة البطاقات، سجل الأحداث الحي (`console:log`) | `محجوبة على 002` |
+| **002** | [`002-design-system-themes-layouts`](./002-design-system-themes-layouts/spec.md) | `001` | نظام التصميم (`DS-01`–`DS-13`)، مصفوفة `4×2` سمات، القوالب الثلاثة (WCO + Fallback)، `ThemeDock`، فحوصات CSS الآلية (`QG-01`–`QG-05`) | `التنفيذ مسموح استثنائيًا؛ بوابة الإصدار لسه مفتوحة` |
+| **003** | [`003-catalog-home-eventlog`](./003-catalog-home-eventlog/spec.md) | `001, 002` | `windows-catalog.ts`، شريط الأقسام الثلاثة، شبكة البطاقات، سجل الأحداث الحي (`console:log`) | `مهام التنفيذ مكتملة محليًا؛ بوابة الإصدار مفتوحة على 001/002` |
 | **004** | [`004-onboarding-realm-assistance`](./004-onboarding-realm-assistance/spec.md) | `001, 002, 003` | شاشات `boot` ← `environment-check` ← `terms` ← `login` ← `setup` ← `failure`، `SpecialFlowLayout`، `AssistanceLayout`، تكامل Realm عبر Main | `محجوبة على 003` |
-| **005** | [`005-window-engine-dynamic-page`](./005-window-engine-dynamic-page/spec.md) | `001, 002` | `WindowManager` المركزي، `PLAYGROUND_REGISTRY` + تحقق Zod (`T-ZOD`)، `HashRouter`، القالب الموحد `DynamicWindowPage` | `محجوبة على 002` |
-| **006** | [`006-winforms-simulations`](./006-winforms-simulations/spec.md) | `003, 005` | محاكيات C# WinForms الخمسة (`W01`–`W05`): المستقل، المشروط، `MDI` بحصر `fit()`، الموروث، والمُشكّل بلا حدود | `محجوبة على 005` |
+| **005** | [`005-window-engine-dynamic-page`](./005-window-engine-dynamic-page/spec.md) | `001, 002` | `WindowManager` المركزي، `PLAYGROUND_REGISTRY` + تحقق Zod (`T-ZOD`)، `HashRouter`، القالب الموحد `DynamicWindowPage` | `T501–T506 مكتملين محليًا؛ T507 وQG-10 مفتوحين` |
+| **006** | [`006-winforms-simulations`](./006-winforms-simulations/spec.md) | `003, 005` | محاكيات C# WinForms الخمسة (`W01`–`W05`): المستقل، المشروط، `MDI` بحصر `fit()`، الموروث، والمُشكّل بلا حدود | `T601–T607 مكتملين محليًا؛ T608 وQG-10 والقبول الفعلي لسه مفتوحين` |
 | **007** | [`007-electron-native-windows`](./007-electron-native-windows/spec.md) | `003, 005, 006` | نوافذ Electron الفعلية الخمس (`W06`–`W10`): القياسية، بلا إطار، الابنة المرتبطة، الشفافة + 5 ثوانٍ، العامل الخلفي `utilityProcess` | `محجوبة على 006` |
 | **008** | [`008-dialogs-notifications-toasts`](./008-dialogs-notifications-toasts/spec.md) | `003, 005` | العائلات الأربع (`D01`–`D04`): `showMessageBox`، حوارات الملفات الأربع، إشعارات النظام ورصد النقر، التنبيهات الداخلية Toasts | `محجوبة على 005` |
 | **009** | [`009-verification-audits-memory-qa`](./009-verification-audits-memory-qa/spec.md) | `004, 007, 008` | تنفيذ كل بوابات `QG-01`–`QG-10`، مصفوفة `W01`–`W10` و`D01`–`D04` و`I1`–`I4` و`H1`–`H3`، وبروتوكول تسرب الذاكرة `L1` | `محجوبة على 004, 007, 008` |

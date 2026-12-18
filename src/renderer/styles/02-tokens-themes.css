@@ -1,0 +1,143 @@
+:root {
+  color-scheme: light;
+  --border-radius-full: 624.9375em;
+  --dock-target-min: 2.75em;
+  --font-body: system-ui, sans-serif;
+  --font-size-body: 1rem;
+  --line-height-body: 1.55;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --radius-control: 0.5rem;
+  --focus-width: 0.1875rem;
+  --focus-offset: 0.125rem;
+  --native-controls-inset: 5rem;
+  --motion-fast: 120ms;
+  --motion-standard: 180ms;
+  --surface-canvas: 210 17% 94%;
+  --surface-raised: 0 0% 100%;
+  --ink-primary: 210 53% 20%;
+  --ink-secondary: 210 25% 34%;
+  --border-subtle: 210 16% 75%;
+  --border-interactive: 210 90% 34%;
+  --accent: 210 90% 34%;
+  --accent-ink: 0 0% 100%;
+  --focus-ring: 210 100% 32%;
+  --success: 145 55% 25%;
+  --warning: 35 92% 28%;
+  --error: 0 72% 35%;
+  --shadow-color: 220 45% 5% / 0.14;
+}
+
+:root[data-theme='light'][data-style='winforms-classic'],
+:root[data-theme='light'][data-style='electron-modern'],
+:root[data-theme='light'][data-style='compact-workbench'],
+:root[data-theme='light'][data-style='high-clarity'] {
+  color-scheme: light;
+  --surface-canvas: 210 17% 94%;
+  --surface-raised: 0 0% 100%;
+  --ink-primary: 210 53% 20%;
+  --ink-secondary: 210 25% 34%;
+  --border-subtle: 210 16% 75%;
+  --success: 145 55% 25%;
+  --warning: 35 92% 28%;
+  --error: 0 72% 35%;
+}
+
+:root[data-theme='dark'][data-style='winforms-classic'],
+:root[data-theme='dark'][data-style='electron-modern'],
+:root[data-theme='dark'][data-style='compact-workbench'],
+:root[data-theme='dark'][data-style='high-clarity'] {
+  color-scheme: dark;
+  --surface-canvas: 211 56% 17%;
+  --surface-raised: 211 43% 21%;
+  --ink-primary: 216 100% 98%;
+  --ink-secondary: 211 26% 78%;
+  --border-subtle: 211 25% 40%;
+  --success: 145 58% 76%;
+  --warning: 40 95% 78%;
+  --error: 0 88% 78%;
+  --focus-ring: 210 100% 76%;
+}
+
+:root[data-style='winforms-classic'] {
+  --radius-control: 0.1875rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --accent: 207 88% 35%;
+  --border-interactive: 207 88% 35%;
+}
+
+:root[data-theme='dark'][data-style='winforms-classic'] {
+  --accent: 207 92% 75%;
+  --accent-ink: 215 45% 12%;
+  --border-interactive: 207 92% 75%;
+}
+
+:root[data-style='electron-modern'] {
+  --radius-control: 0.75rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.875rem;
+  --space-4: 1.125rem;
+  --space-6: 1.625rem;
+  --space-8: 2.25rem;
+  --accent: 268 78% 38%;
+  --border-interactive: 268 78% 38%;
+}
+
+:root[data-theme='dark'][data-style='electron-modern'] {
+  --accent: 268 90% 75%;
+  --accent-ink: 215 45% 12%;
+  --border-interactive: 268 90% 75%;
+}
+
+:root[data-style='compact-workbench'] {
+  --radius-control: 0.375rem;
+  --space-1: 0.1875rem;
+  --space-2: 0.375rem;
+  --space-3: 0.625rem;
+  --space-4: 0.875rem;
+  --space-6: 1.25rem;
+  --space-8: 1.75rem;
+  --accent: 160 75% 28%;
+  --border-interactive: 160 75% 28%;
+}
+
+:root[data-theme='dark'][data-style='compact-workbench'] {
+  --accent: 155 75% 70%;
+  --accent-ink: 215 45% 12%;
+  --border-interactive: 155 75% 70%;
+}
+
+:root[data-style='high-clarity'] {
+  --radius-control: 0.25rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --accent: 20 85% 38%;
+  --border-interactive: 20 85% 38%;
+}
+
+:root[data-theme='dark'][data-style='high-clarity'] {
+  --accent: 25 90% 73%;
+  --accent-ink: 215 45% 12%;
+  --border-interactive: 25 90% 73%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-standard: 0ms;
+  }
+}

@@ -1,0 +1,161 @@
+name: تأهيل Realm
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: WIN-X64
+            runner: lab-win11-26h2-x64
+            family: windows
+            platform: win32
+            arch: x64
+            session: native
+          - target: WIN-IA32
+            runner: lab-win11-26h2-x64
+            family: windows
+            platform: win32
+            arch: ia32
+            session: native
+          - target: MACOS-ARM64
+            runner: xcode-27
+            family: macos
+            platform: darwin
+            arch: arm64
+            session: native
+          - target: MACOS-X64
+            runner: lab-macos-27-intel-x64
+            family: macos
+            platform: darwin
+            arch: x64
+            session: native
+          - target: LINUX-X11-X64
+            runner: ubuntu-26.04
+            family: linux
+            platform: linux
+            arch: x64
+            session: x11
+          - target: LINUX-WAYLAND-X64
+            runner: ubuntu-26.04
+            family: linux
+            platform: linux
+            arch: x64
+            session: wayland
+    env:
+      npm_config_arch: ${{ matrix.arch }}
+      REALM_QUALIFICATION_PLATFORM: ${{ matrix.platform }}
+      REALM_QUALIFICATION_ARCH: ${{ matrix.arch }}
+      REALM_QUALIFICATION_SESSION: ${{ matrix.session }}
+
+    steps:
+      - name: جلب ملفات المشروع
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: تجهيز Node المجمّد
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 16.17.1
+
+      - name: تجهيز جلسة X11
+        if: matrix.session == 'x11'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes xvfb
+          Xvfb :99 -screen 0 1280x800x24 -ac > "$RUNNER_TEMP/xvfb.log" 2>&1 &
+          for attempt in $(seq 1 30); do
+            if [ -S /tmp/.X11-unix/X99 ]; then break; fi
+            sleep 1
+          done
+          if [ ! -S /tmp/.X11-unix/X99 ]; then
+            cat "$RUNNER_TEMP/xvfb.log"
+            exit 1
+          fi
+          echo 'DISPLAY=:99' >> "$GITHUB_ENV"
+
+      - name: تجهيز جلسة Wayland
+        if: matrix.session == 'wayland'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes weston
+          runtime="$RUNNER_TEMP/wayland-runtime"
+          mkdir -p "$runtime"
+          chmod 700 "$runtime"
+          XDG_RUNTIME_DIR="$runtime" weston --backend=headless-backend.so --socket=wayland-0 --idle-time=0 --no-config > "$RUNNER_TEMP/weston.log" 2>&1 &
+          for attempt in $(seq 1 30); do
+            if [ -S "$runtime/wayland-0" ]; then break; fi
+            sleep 1
+          done
+          if [ ! -S "$runtime/wayland-0" ]; then
+            cat "$RUNNER_TEMP/weston.log"
+            exit 1
+          fi
+          echo "XDG_RUNTIME_DIR=$runtime" >> "$GITHUB_ENV"
+          echo 'WAYLAND_DISPLAY=wayland-0' >> "$GITHUB_ENV"
+
+      - name: تسجيل بيانات النظام
+        if: matrix.family == 'linux'
+        shell: bash
+        run: |
+          {
+            cat /etc/os-release
+            uname -a
+            printf 'DISPLAY=%s\nWAYLAND_DISPLAY=%s\n' "${DISPLAY-}" "${WAYLAND_DISPLAY-}"
+          } | tee "$RUNNER_TEMP/${{ matrix.target }}-runner.txt"
+
+      - name: تسجيل بيانات macOS
+        if: matrix.family == 'macos'
+        shell: bash
+        run: |
+          {
+            sw_vers
+            uname -m
+          } | tee "$RUNNER_TEMP/${{ matrix.target }}-runner.txt"
+
+      - name: تسجيل بيانات Windows
+        if: matrix.family == 'windows'
+        shell: pwsh
+        run: |
+          Get-ComputerInfo -Property WindowsProductName, WindowsVersion, OsBuildNumber, OsArchitecture |
+            Format-List | Tee-Object -FilePath "$env:RUNNER_TEMP\${{ matrix.target }}-runner.txt"
+
+      - name: تثبيت المرشحين من غير تعديل ملف القفل
+        run: npm install --no-save --package-lock=false --no-audit --no-fund electron@22.3.27 realm@11.10.2 @electron/rebuild@3.7.2
+
+      - name: إعادة بناء إضافة Realm للمعمارية المطلوبة
+        run: npx --no-install electron-rebuild --force --which-module realm --arch ${{ matrix.arch }}
+
+      - name: تشغيل اختبار Realm داخل Electron
+        if: matrix.family == 'windows'
+        shell: pwsh
+        run: |
+          npm run qualify:realm 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP\${{ matrix.target }}-realm.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: تشغيل اختبار Realm داخل Electron
+        if: matrix.family != 'windows'
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run qualify:realm 2>&1 | tee "$RUNNER_TEMP/${{ matrix.target }}-realm.log"
+
+      - name: حفظ دليل التأهيل
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ matrix.target }}-realm-qualification
+          path: |
+            ${{ runner.temp }}/${{ matrix.target }}-runner.txt
+            ${{ runner.temp }}/${{ matrix.target }}-realm.log
+          if-no-files-found: ignore

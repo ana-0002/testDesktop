@@ -1,25 +1,13 @@
 import { z } from 'zod';
-import { CATALOG_KEYS } from './ipc.types';
+import { CATALOG_KEYS, INTERACTION_KEYS } from './ipc.types';
+import { controlSchema, controlSchemaForRole } from './playground-registry';
+
+export { controlSchema, controlSchemaForRole };
 
 const text = (max: number) => z.string().trim().min(1).max(max);
 
 export const catalogKeySchema = z.enum(CATALOG_KEYS);
-
-export const controlSchema = z.discriminatedUnion('op', [
-  z.object({ op: z.literal('open-extra') }).strict(),
-  z.object({ op: z.literal('text'), text: text(2000) }).strict(),
-  z.object({ op: z.literal('result'), result: z.enum(['OK', 'Cancel', 'Retry']) }).strict(),
-  z.object({ op: z.literal('mdi-event'), event: z.enum(['add', 'cascade', 'tile', 'minimize', 'restore', 'closeAll']) }).strict(),
-  z.object({ op: z.literal('template-toggle') }).strict(),
-  z.object({ op: z.literal('shape-radius'), radius: z.number().min(0).max(44) }).strict(),
-  z.object({ op: z.literal('pin'), enabled: z.boolean() }).strict(),
-  z.object({ op: z.enum(['maximize', 'minimize', 'restore', 'close']) }).strict(),
-  z.object({ op: z.literal('title-style'), style: z.enum(['windows', 'macos']) }).strict(),
-  z.object({ op: z.enum(['detach', 'reset']) }).strict(),
-  z.object({ op: z.literal('opacity'), value: z.number().min(0).max(1) }).strict(),
-  z.object({ op: z.literal('pass5s') }).strict(),
-  z.object({ op: z.enum(['reveal', 'hide']) }).strict(),
-]);
+export const catalogEntryKeySchema = z.union([z.enum(CATALOG_KEYS), z.enum(INTERACTION_KEYS)]);
 
 export const messageRequestSchema = z.object({
   type: z.enum(['info', 'warning', 'error', 'question']),
@@ -78,6 +66,8 @@ export const onboardingActionSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('retry-environment') }).strict(),
 ]);
 
+export const baseTemplateSchema = z.enum(['classic', 'modern-base']);
+
 export const internalOnboardingRequestSchema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('get-state') }).strict(),
   z.object({ op: z.literal('advance'), action: onboardingActionSchema }).strict(),
@@ -116,7 +106,7 @@ export const appStateSnapshotSchema = z.object({
 }).strict();
 
 export const requestSchemas = {
-  'window:open': z.object({ key: catalogKeySchema }).strict(),
+  'window:open': z.object({ key: catalogEntryKeySchema }).strict(),
   'window:control': controlSchema,
   'dialog:message': messageRequestSchema,
   'dialog:file': fileRequestSchema,

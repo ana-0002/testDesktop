@@ -17,5 +17,5 @@
     "jsx": "react-jsx",
     "types": ["vite/client"]
   },
-  "include": ["src", "electron", "vite.config.ts", "tailwind.config.ts"]
+  "include": ["src", "electron", "tests", "vite.config.ts", "vitest.config.ts", "tailwind.config.ts"]
 }

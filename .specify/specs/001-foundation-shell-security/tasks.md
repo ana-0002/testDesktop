@@ -11,7 +11,7 @@
   - **الملفات:** `package.json`, `tsconfig.json`, `vite.config.ts`, `scripts/check-frozen-stack.mjs`, `docs/platform-support-matrix.md`
   - **تغطّي:** `FR-001`, `AC-001-01`
 - [ ] **`T102`** `[D: T101]` — تأهيل `Realm` و`@electron/rebuild` عمليًا على Electron `22.3.27` وNode `16.17.x` لكل هدف نظام/معمارية في مصفوفة الدعم، وتثبيت النسخ المؤهلة في `package.json` وملف القفل، وتوثيق النتيجة. فشل أي هدف يمنع اعتماده، وفشل Windows `ia32` يتصعّد كمانع إصدار.
-  - **الملفات:** `package.json`, `package-lock.json` (أو `pnpm-lock.yaml`), `docs/realm-qualification.md`
+  - **الملفات:** `package.json`, `package-lock.json` (أو `pnpm-lock.yaml`), `scripts/qualify-realm.cjs`, `.github/workflows/realm-qualification.yml`, `docs/realm-qualification.md`
   - **تغطّي:** `FR-009`, `EC-001`, `AC-001-04`, `S-11`
 - [x] **`T103`** `[P]` `[D: T101]` — كتابة وثيقة المخاطر الأمنية الرسمية لتشغيل Electron `22.3.27` القديم وضوابط التخفيف المطبّقة.
   - **الملفات:** `docs/security-legacy-runtime.md`
@@ -38,10 +38,12 @@
 
 ## المرحلة ج: محول المنصة، آلة الحالات السبع، وبوابة التحقق
 
-- [ ] **`T108`** `[D: T102, T106]` — بناء `PlatformAdapter` باستخدام واجهات Node.js/Electron فقط (من غير أوامر نظام) مع فحص `Realm` والمنصة والمعمارية وبيئة عرض Linux، وإرجاع قدرات مُنمّطة حالتها أصلية/محاكاة/غير متاحة، وتوليد رسائل عدم التوافق العربية.
+> بطلب مالك المشروع بتاريخ 2026-12-18، `T102` مؤجلة للتأهيل العملي فقط. ينفع استكمال `T108` مع إرجاع `Realm: unavailable` بوضوح؛ مايتثبتش إصدار Realm ومايتحسبش التأجيل تأهيلًا أو إذن إصدار. تفاصيل الاستثناء في [`plan.md`](./plan.md).
+
+- [x] **`T108`** `[D: T106]` — بناء `PlatformAdapter` باستخدام واجهات Node.js/Electron فقط (من غير أوامر نظام) مع فحص المنصة والمعمارية وبيئة عرض Linux، وإرجاع `Realm: unavailable` بوضوح لحد إغلاق `T102`، وإرجاع قدرات مُنمّطة حالتها أصلية/محاكاة/غير متاحة، وتوليد رسائل عدم التوافق العربية.
   - **الملفات:** `electron/platform-adapter.ts`
   - **تغطّي:** `FR-008`, `S-10`, `U-04`
-- [ ] **`T109`** `[D: T107, T108]` — تنفيذ هيكل آلة الحالات السبع (`boot`, `environment-check`, `terms`, `login`, `setup`, `workbench`, `failure`) والغلاف الأولي لـ `Renderer` + `HashRouter` والتأكد من غياب أي استيراد Node/Electron أو استخدام `localStorage` للأسرار.
+- [x] **`T109`** `[D: T107, T108]` — تنفيذ هيكل آلة الحالات السبع (`boot`, `environment-check`, `terms`, `login`, `setup`, `workbench`, `failure`) والغلاف الأولي لـ `Renderer` + `HashRouter` والتأكد من غياب أي استيراد Node/Electron أو استخدام `localStorage` للأسرار.
   - **الملفات:** `src/renderer/state/app-machine.ts`, `src/renderer/App.tsx`, `src/renderer/main.tsx`
   - **تغطّي:** `FR-007`, `NFR-001`, `EC-003`, `EC-004`, `S-08`, `S-09`, `U-01`
 - [ ] **`T110`** `[D: T109]` — كتابة وتشغيل اختبارات الوحدة والتكامل للحدود الأمنية (`I1`, `I2`)، ومصفوفة `PlatformAdapter`، وفحص `Realm` لكل هدف معتمد (ومنها Windows `ia32`/`x64`) وتسجيل النتائج في [`checklists/requirements.md`](./checklists/requirements.md).

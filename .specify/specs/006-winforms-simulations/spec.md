@@ -1,7 +1,7 @@
 # مواصفة: 006 — محاكيات نوافذ C# Windows Forms (`W01` – `W05`)
 
 - **المعرّف:** `006-winforms-simulations`
-- **الحالة:** `محجوبة على 005`
+- **الحالة:** `تنفيذ محلي جزئي؛ بوابة التشغيل الفعلي لسه معلّقة على 005/T507`
 - **الاعتماديات:** `003, 005`
 - **المراجع الحاكمة:** [`AGENTS.md`](../../../AGENTS.md) (§6, §7)، [`constitution.md`](../../memory/constitution.md) (§4 `DS-03`/`DS-05`, §9 `C-03`, `C-05`, `C-09`)، [`Electron.Plan.PRD.md`](../../../Electron.Plan.PRD.md) (§3.2, §5.3, §5.4)، [`Electron.Plan.PDF`](../../../Electron.Plan.PDF) (ص 11–15, 21, 30, 33)
 
