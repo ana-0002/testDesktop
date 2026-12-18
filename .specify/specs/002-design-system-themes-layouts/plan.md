@@ -24,7 +24,7 @@
    - في `tailwind.config.ts`: إعادة تعريف `spacing`, `fontSize`, `borderRadius` بقيم `em`/`rem` (منها `full: 'var(--border-radius-full)'` = `624.9375em`) وإلغاء `px` الافتراضية في Tailwind بحيث أي utility متولد زي `w-full` أو `p-4` لو استُخدم، يخرج بوحدات منطقية أو نتفادى استخدام utilities فيزيائية (`w-*`, `h-*`, `left-*`, `right-*`) تمامًا عبر Tailwind plugin مخصص أو قواعد CSS منطقية (`inline-size`, `block-size`, `inset-inline-*`).
    - الأفضل وأكثر أمانًا لاجتياز `QG-03` و`QG-05`: ضبط `tailwind.config.ts` لتعطيل corePlugins الفيزيائية (`width`, `height`, `minWidth`, `maxWidth`, `minHeight`, `maxHeight`, `inset`, `padding`, `margin` الفيزيائية لو بتولد `left`/`right`/`width`/`height`) أو توفير utilities منطقية (`is-*`, `bs-*`, `mis-*`, `pis-*`) وفحص المخرج المُجمّع حرفيًا بـ `audit:css`!
 2. **عناصر HTML5 الأصلية (`DS-12`):** تنسيق `button`, `input`, `select`, `textarea`, `fieldset`, `dialog`, `progress`, `details` داخل طبقة `05-components.css` عبر التوكنز.
-3. **WCO على Windows (`QG-08`):** تفعيل `titleBarStyle: 'hidden'` و`titleBarOverlay` بتمرير ألوان `hsl` محوّلة عند الواجهة الرئيسية فقط أو استخدام `env(titlebar-area-*)` بأمان مع fallback لو المتغير مش معرف.
+3. **WCO حسب قدرة المنصة (`QG-08`):** تفعيل WCO فقط على الأهداف اللي يثبت دعمها في Electron `22.3.27`، واستخدام `env(titlebar-area-*)` بأمان؛ باقي الأهداف تستخدم شريط العنوان البديل بعناصر تحكم عاملة، وتتسجل النتيجة في مصفوفة المنصات.
 
 ---
 
@@ -48,5 +48,5 @@
 
 - **فحص آلي (`npm run audit:*`):** تشغيل الخمسة scripts على `src/renderer/styles` والمخرجات المُجمّعة بعد `vite build`.
 - **وحدة + وصول (`Unit / A11y`):** فحص حسابات التباين (WCAG AA) في الـ 8 تركيبات، فحص التنقل بالكيبورد على `ThemeDock` و`aria-pressed`، وفحص عزل LTR.
-- **نظام (`Windows WCO`):** التحقق من WCO والـ Fallback على Windows.
+- **نظام:** التحقق من WCO والـFallback على كل نظام وبيئة عرض معتمدة، مع فصل X11 وWayland.
 - **البوابات المسجّلة في `checklists/requirements.md`:** `QG-01`, `QG-02`, `QG-03`, `QG-04`, `QG-05`, `QG-07`, `QG-08`.

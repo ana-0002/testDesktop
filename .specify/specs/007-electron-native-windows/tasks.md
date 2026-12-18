@@ -38,3 +38,6 @@
 - [ ] **`T707`** `[D: T701, T702, T703, T704, T706]` — دمج `W06`–`W10` في `DynamicWindowPage` والتحقق من `PLAYGROUND_REGISTRY` و`T-ZOD`، وكتابة اختبارات الوحدة لـ `W08`, `W09` (`4999ms`/`5000ms`), و`worker-manager.ts` (`40` دفعة + انقطاع مبكر) وتسجيل النتائج في [`checklists/requirements.md`](./checklists/requirements.md).
   - **الملفات:** `src/renderer/pages/DynamicWindowPage.tsx`, `tests/unit/worker-manager.test.ts`, `tests/unit/overlay-timer.test.ts`, `tests/unit/linked-offset.test.ts`, `.specify/specs/007-electron-native-windows/checklists/requirements.md`
   - **تغطّي:** `QG-01`–`QG-07`, `QG-10`, `AC-007-01`–`AC-007-05`
+- [ ] **`T708`** `[D: T707]` — تشغيل اختبارات النظام والقدرات لـ `W06`–`W10` على كل هدف نظام/معمارية معتمد (Windows، macOS، Linux، وX11/Wayland كلٌّ لوحده)، وتسجيل كل قدرة كأصلية أو محاكاة أو غير متاحة مع نتيجة فعلية.
+  - **الملفات:** `tests/e2e/platform-capabilities.spec.ts`, `docs/qa-evidence/platform-capabilities.md`, `.specify/specs/007-electron-native-windows/checklists/requirements.md`
+  - **تغطّي:** `NFR-003`, `EC-005`, `AC-007-06`, `QG-08`, `QG-09`

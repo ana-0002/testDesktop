@@ -35,7 +35,7 @@
 - [ ] **`T206`** `[P]` `[D: T203]` — تكييف مكونات `shadcn/ui` الأساسية (Button, Card, Badge, Tabs, Dialog, Switch, Slider, ScrollArea) باستخدام التوكنز والخصائص المنطقية فقط وبدون ألوان فقط للحالة.
   - **الملفات:** `src/renderer/components/ui/*`
   - **تغطّي:** `DS-02`, `DS-05`, `NFR-002`, `U-10`
-- [ ] **`T207`** `[D: T205, T206]` — بناء القوالب الثلاثة: `SpecialFlowLayout`، `WorkbenchLayout` (شريط عنوان مخصص يدعم WCO + Fallback، زر تبديل الشريط الجانبي، منطقة المحتوى مع `react-resizable-panels 2.1.7`، وشريط الحالة السفلي)، و`AssistanceLayout`، مع إعداد WCO في `WindowManager` للنافذة الرئيسية.
+- [ ] **`T207`** `[D: T205, T206]` — بناء القوالب الثلاثة: `SpecialFlowLayout`، `WorkbenchLayout` (شريط عنوان مخصص يستخدم WCO لما يكون متاحًا على الهدف الحالي والـFallback في غير كده، زر تبديل الشريط الجانبي، منطقة المحتوى مع `react-resizable-panels 2.1.7`، وشريط الحالة السفلي)، و`AssistanceLayout`، مع ربط الاختيار بنتيجة `PlatformAdapter`.
   - **الملفات:** `src/renderer/layouts/SpecialFlowLayout.tsx`, `WorkbenchLayout.tsx`, `AssistanceLayout.tsx`, `electron/window-manager.ts`
   - **تغطّي:** `FR-004`, `EC-001`, `U-02`, `U-03`, `QG-08`
 - [ ] **`T208`** `[D: T204, T207]` — تشغيل Vite build + كل فحوصات `npm run audit:*` واختبارات الكيبورد/الفوكس/WCAG AA وتسجيل الدليل في [`checklists/requirements.md`](./checklists/requirements.md).

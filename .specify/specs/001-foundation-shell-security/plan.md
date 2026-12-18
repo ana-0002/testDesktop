@@ -9,7 +9,7 @@
 
 | الطبقة | المسؤولية في الميزة دي | الملفات المستهدفة |
 | :--- | :--- | :--- |
-| **Root / Build** | تهيئة المشروع، قفل النسخ، سكربتات التحقق والبناء لـ `ia32` و`x64`، توثيق المخاطر الأمنية | `package.json`, `tsconfig.json`, `vite.config.ts`, `docs/security-legacy-runtime.md` |
+| **Root / Build** | تهيئة المشروع، قفل النسخ، تعريف مصفوفة أنظمة التشغيل والمعماريات، وسكربتات التحقق والبناء لكل هدف، وتوثيق المخاطر الأمنية | `package.json`, `tsconfig.json`, `vite.config.ts`, `docs/platform-support-matrix.md`, `docs/security-legacy-runtime.md` |
 | **Shared** | عقود القنوات السبع، الـ DTOs الصارمة، مخططات Zod، تعريف الحالات السبع | `src/shared/ipc.types.ts`, `src/shared/ipc.schemas.ts`, `src/shared/app-state.ts` |
 | **Main** | نقطة الدخول، حرس الأمان (CSP/Nav/Popup/Perm)، مصادق IPC، `PlatformAdapter`، مبدئي `WindowManager` | `electron/main.ts`, `electron/security.ts`, `electron/ipc-guard.ts`, `electron/platform-adapter.ts`, `electron/window-manager.ts` |
 | **Preload** | جسر `contextBridge` الضيق (`window.lab`) بدون تسريب `ipcRenderer` أو `IpcRendererEvent` | `src/preload/preload.ts` |
@@ -21,7 +21,7 @@
 
 1. **الستاك المجمّد (`C-01`, `C-08`):** Node `16.17.x` في البناء؛ Electron `22.3.27`؛ React `18.2.0`؛ Vite `4.5.14` مضبوط على `build.target = 'chrome108'`؛ Tailwind `3.4.17`؛ TypeScript `5.4.5`؛ `react-resizable-panels` `2.1.7`.
 2. **لا `BaseWindow` (`C-01`):** كل النوافذ تُدار عبر `BrowserWindow` فقط لأن `BaseWindow` مش موجود في Electron `22.3.27`.
-3. **أدوات المنصة (`S-10`):** كل فحوصات `PlatformAdapter` تستخدم `os` و`process` و`app` و`Notification.isSupported()` و`systemPreferences` عبر Node/Electron فقط — صفر استدعاءات `exec`/`spawn` لأوامر Windows Shell.
+3. **أدوات المنصة (`S-10`):** كل فحوصات `PlatformAdapter` تستخدم `os` و`process` و`app` و`Notification.isSupported()` و`systemPreferences` عبر Node/Electron فقط — صفر استدعاءات `exec`/`spawn` لأوامر النظام. تقرير القدرات يفرّق Windows وmacOS وLinux، وX11 وWayland.
 4. **العزل الكامل:** `preload` يُبنى بملف منفصل (`cjs` متوافق مع `sandbox: true` في Electron 22) بحيث يشتغل بسلاسة داخل الساندبوكس من غير اعتماد على `require` لمكتبات خارجية غير مدعومة في preload معزول.
 
 ---
@@ -36,7 +36,7 @@
 ## 4. ترتيب التنفيذ الإلزامي والمحظورات
 
 1. **خطوة 1 (إلزامية):** تهيئة المشروع بالنسخ المجمّدة والتحقق من عدم وجود أي نطاقات عائمة في `package.json`.
-2. **خطوة 2 (إلزامية — تأهيل Realm):** اختبار تثبيت وبناء `realm` مع `@electron/rebuild` على Electron `22.3.27` لهدفي `ia32` و`x64`. لو فشل هدف `ia32`، يتوقف العمل ويُرفع بلاغ فوري كـ مانع إصدار (`EC-001`).
+2. **خطوة 2 (إلزامية — تأهيل Realm):** بعد اعتماد مصفوفة الأنظمة والمعماريات في `docs/platform-support-matrix.md`، اختبار تثبيت وبناء `realm` مع `@electron/rebuild` لكل هدف على Electron `22.3.27`. Windows `ia32` و`x64` إلزاميان؛ لو فشل أي هدف إصدار يتوقف اعتماده، وفشل `ia32` يتصعّد فورًا كمانع إصدار (`EC-001`).
 3. **خطوة 3:** كتابة العقود المشتركة (`ipc.types.ts` + `ipc.schemas.ts`) قبل أي كود في `Main` أو `Preload` أو `Renderer`.
 4. **خطوة 4:** بناء حراس الأمان في `Main` (`security.ts`, `ipc-guard.ts`, `window-manager.ts` الأساسي) ثم `preload.ts`.
 5. **خطوة 5:** بناء `PlatformAdapter` وآلة الحالات السبع (`boot` → `workbench` / `failure`).
@@ -48,5 +48,5 @@
 
 - **وحدة (`Unit`):** اختبار مخططات Zod لقنوات IPC السبع، واختبار انتقالات آلة الحالات السبع (`app-machine.ts`) لكل المسارات بما فيها `failure`.
 - **تكامل (`Integration`):** فحص رفض `senderFrame` غير المسجل، رفض قناة غير مدرجة، رفض حمولة مخالفة، وفحص `window.lab` في بيئة التشغيل.
-- **معمارية (`ia32` & `x64`):** تشغيل دخاني (Smoke Run) لعملية فتح `Realm` وإغلاقها في Electron `22.3.27` على المعماريتين.
+- **نظام/معمارية:** تشغيل دخاني لفتح `Realm` وإغلاقه على كل تركيبة معتمدة، ومنها Windows `ia32` و`x64`، وتسجيل بيئة Linux (X11 أو Wayland) بدقة.
 - **البوابات المسجّلة في `checklists/requirements.md`:** `QG-06`, `QG-09` (مرحلة التأهيل الأولي), `QG-10`.

@@ -9,7 +9,7 @@
 ## 1. فحص اكتمال المتطلبات
 
 - [x] تغطية نوافذ Electron الخمس (`W06`–`W10`) وعقد `utilityProcess` بالكامل.
-- [x] مراعاة قيود Electron `22.3.27` وWindows (`C-01`, `C-02`).
+- [x] مراعاة قيود Electron `22.3.27` واختلاف القدرات بين Windows وmacOS وLinux، مع فصل X11 وWayland (`C-01`, `C-02`).
 
 ---
 

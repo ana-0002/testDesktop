@@ -13,7 +13,7 @@
 - [ ] **`T802`** `[P]` — تنفيذ معالج `dialog:file` (`D02`) للأوضاع الأربعة (`open-single`, `open-multi`, `open-dir`, `save`) مع توحيد نتيجة الإلغاء `{ canceled: true, paths: [] }` وربط `#reqId` في السجل ومنع أي كتابة على القرص.
   - **الملفات:** `electron/dialog-handlers.ts`
   - **تغطّي:** `FR-002`, `EC-001`, `Q-008-01`, `AC-008-02`
-- [ ] **`T803`** `[P]` — تنفيذ معالج `notify:os` (`D03`) في `electron/notify-handler.ts`: ضبط `app.setAppUserModelId('org.windowlab.desktop')`، فحص `Notification.isSupported()`، حل `iconKey` محليًا، حفظ مراجع `Notification` النشطة حتى `close`/`failed`، ورصد `show`/`click`/`failed` بمعرّف الإشعار.
+- [ ] **`T803`** `[P]` — تنفيذ معالج `notify:os` (`D03`) في `electron/notify-handler.ts`: تطبيق إعدادات Windows الخاصة بـ`app.setAppUserModelId` على Windows فقط، وفحص `Notification.isSupported()` ومتطلبات المنصة الحالية، وإرجاع `unsupported` لما يلزم، وحل `iconKey` محليًا، وحفظ مراجع الإشعارات النشطة ورصد الأحداث الحقيقية بمعرّف الإشعار.
   - **الملفات:** `electron/notify-handler.ts`, `electron/main.ts`, `assets/icons/*`
   - **تغطّي:** `FR-003`, `NFR-001`, `EC-002`, `AC-008-03`
 
@@ -32,6 +32,6 @@
 
 ## المرحلة ج: الاختبارات وبوابة القبول
 
-- [ ] **`T806`** `[D: T804, T805]` — كتابة وتشغيل اختبارات الوحدة والتكامل لعقود `D01`–`D04` (الإلغاء، `cancelId`, مراجع الإشعار، تنظيف مؤقتات `Toast`) وفحوصات `audit:css` وتسجيل النتائج في [`checklists/requirements.md`](./checklists/requirements.md).
+- [ ] **`T806`** `[D: T804, T805]` — كتابة وتشغيل اختبارات الوحدة والتكامل لعقود `D01`–`D04` (الإلغاء، `cancelId`, مراجع الإشعار، تنظيف مؤقتات `Toast`) وفحوصات `audit:css`، مع توثيق دعم الإشعارات على كل هدف نظام/معمارية معتمد، وتسجيل النتائج في [`checklists/requirements.md`](./checklists/requirements.md).
   - **الملفات:** `tests/unit/dialog-handlers.test.ts`, `tests/unit/notify-handler.test.ts`, `tests/unit/toast-demo.test.tsx`, `.specify/specs/008-dialogs-notifications-toasts/checklists/requirements.md`
-  - **تغطّي:** `QG-01`–`QG-07`, `QG-10`, `AC-008-01`–`AC-008-04`
+  - **تغطّي:** `QG-01`–`QG-07`, `QG-09`, `QG-10`, `AC-008-01`–`AC-008-04`, `NFR-003`
