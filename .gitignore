@@ -1,0 +1,34 @@
+# اعتمادات
+node_modules/
+
+# مخرجات البناء والتجميع
+dist/
+out/
+build/
+release/
+*.tsbuildinfo
+
+# ملفات Electron/التشغيل
+.eslintcache
+.vite/
+
+# سجلات
+*.log
+logs/
+
+# قواعد البيانات المحلية والتطبيقات
+.realm/
+*.realm
+
+# الأسرار والمفاتيح
+.env
+.env.*
+*.pem
+
+# أنظمة وملفات نظام التشغيل
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# أدوات التطوير الشخصية
+*.local
