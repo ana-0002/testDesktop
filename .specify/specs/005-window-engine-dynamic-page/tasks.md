@@ -40,6 +40,6 @@
 
 ## المرحلة د: اختبارات المحرك و`T-ZOD`
 
-- [ ] **`T507`** `[D: T504, T506]` — كتابة اختبارات الوحدة والتكامل لـ `WindowManager` و`T-ZOD` ورفض المفتاح المجهول والأوامر غير المسموحة (`I2`)، وتشغيل `audit:css` وتسجيل النتائج في [`checklists/requirements.md`](./checklists/requirements.md).
+- [x] **`T507`** `[D: T504, T506]` — كتابة اختبارات الوحدة والتكامل لـ `WindowManager` و`T-ZOD` ورفض المفتاح المجهول والأوامر غير المسموحة (`I2`)، وتشغيل `audit:css` وتسجيل النتائج في [`checklists/requirements.md`](./checklists/requirements.md).
   - **الملفات:** `tests/unit/window-manager.test.ts`, `tests/unit/playground-registry.test.ts`, `.specify/specs/005-window-engine-dynamic-page/checklists/requirements.md`
   - **تغطّي:** `QG-01`–`QG-07`, `QG-10`, `AC-005-01`–`AC-005-04`

@@ -47,8 +47,24 @@ export const taskEventSchema = z.object({
   done: z.number().int().min(0),
   total: z.number().int().min(0),
   pct: z.number().min(0).max(100),
+  sum: z.number().optional(),
   reason: z.string().max(500).optional(),
 }).strict();
+
+export const windowStateSchema = z.object({
+  maximized: z.boolean(),
+  minimized: z.boolean(),
+  alwaysOnTop: z.boolean(),
+  visible: z.boolean(),
+  bounds: z.object({
+    x: z.number(), y: z.number(), width: z.number().int().positive(), height: z.number().int().positive(),
+  }).strict(),
+  linked: z.boolean(),
+  capability: z.enum(['native', 'simulated', 'unavailable']),
+  note: z.string().max(500).optional(),
+}).strict();
+
+export const internalWindowStateRequestSchema = z.object({ op: z.literal('get-state') }).strict();
 
 export const logEntrySchema = z.object({
   id: z.string().min(1).max(80),

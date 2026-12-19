@@ -43,6 +43,6 @@
 - [x] **`T607`** `[D: T601, T602, T604, T605, T606]` — ربط مكونات `W01`–`W05` بـ `DynamicWindowPage` والتحقق من مرور كل أدواتها من `PLAYGROUND_REGISTRY` و`T-ZOD`.
   - **الملفات:** `src/renderer/pages/DynamicWindowPage.tsx`, `src/shared/playground-registry.ts`
   - **تغطّي:** `FR-001`–`FR-006`, `AC-006-01`–`AC-006-05`
-- [ ] **`T608`** `[D: T607]` — كتابة وتشغيل اختبارات الوحدة (`layout.ts`، `ModalSession`) وتجارب `W01`–`W05` وفحوصات `audit:css` وتسجيل النتائج في [`checklists/requirements.md`](./checklists/requirements.md).
+- [x] **`T608`** `[D: T607]` — كتابة وتشغيل اختبارات الوحدة (`layout.ts`، `ModalSession`) وتجارب `W01`–`W05` وفحوصات `audit:css` وتسجيل النتائج في [`checklists/requirements.md`](./checklists/requirements.md).
   - **الملفات:** `tests/unit/mdi-layout.test.ts`, `tests/unit/winforms-handlers.test.ts`, `.specify/specs/006-winforms-simulations/checklists/requirements.md`
   - **تغطّي:** `QG-01`–`QG-07`, `QG-10`, `AC-006-01`–`AC-006-05`

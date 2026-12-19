@@ -8,6 +8,7 @@ const operationSchemas = {
   'mdi-event': z.object({ op: z.literal('mdi-event'), event: z.enum(['add', 'cascade', 'tile', 'minimize', 'restore', 'closeAll']) }).strict(),
   'template-toggle': z.object({ op: z.literal('template-toggle') }).strict(),
   'shape-radius': z.object({ op: z.literal('shape-radius'), radius: z.number().min(0).max(44) }).strict(),
+  'reveal-worker': z.object({ op: z.literal('reveal-worker') }).strict(),
   pin: z.object({ op: z.literal('pin'), enabled: z.boolean() }).strict(),
   maximize: z.object({ op: z.literal('maximize') }).strict(),
   minimize: z.object({ op: z.literal('minimize') }).strict(),
@@ -16,8 +17,15 @@ const operationSchemas = {
   'title-style': z.object({ op: z.literal('title-style'), style: z.enum(['windows', 'macos']) }).strict(),
   detach: z.object({ op: z.literal('detach') }).strict(),
   reset: z.object({ op: z.literal('reset') }).strict(),
-  opacity: z.object({ op: z.literal('opacity'), value: z.number().min(0).max(1) }).strict(),
+  opacity: z.object({ op: z.literal('opacity'), value: z.number().min(0.15).max(1) }).strict(),
   pass5s: z.object({ op: z.literal('pass5s') }).strict(),
+  'toast-event': z.object({
+    op: z.literal('toast-event'),
+    event: z.enum(['start', 'finish']),
+    toastId: z.string().trim().min(1).max(80),
+    status: z.enum(['Loading', 'Success', 'Error']),
+    text: z.string().trim().min(1).max(4000),
+  }).strict(),
   reveal: z.object({ op: z.literal('reveal') }).strict(),
   hide: z.object({ op: z.literal('hide') }).strict(),
 } as const;
@@ -87,10 +95,15 @@ const definitions: Record<CatalogEntryKey, PlaygroundDefinition> = {
     key: 'electron-worker', title: 'حالة العامل الخلفي',
     tools: [tool('reveal', 'إظهار نافذة التقدم', { op: 'reveal' }), tool('hide', 'إخفاء النافذة', { op: 'hide' }), close],
   },
-  'dialog-message': { key: 'dialog-message', title: 'صناديق الرسائل', tools: [close] },
-  'dialog-file': { key: 'dialog-file', title: 'حوارات الملفات', tools: [close] },
-  'notify-os': { key: 'notify-os', title: 'إشعارات النظام', tools: [close] },
-  'toast-inapp': { key: 'toast-inapp', title: 'التنبيهات الداخلية', tools: [close] },
+  'dialog-message': { key: 'dialog-message', title: 'صناديق الرسائل', tools: [tool('close', 'إغلاق تجربة الرسائل', { op: 'close' })] },
+  'dialog-file': { key: 'dialog-file', title: 'حوارات الملفات', tools: [tool('close', 'إغلاق تجربة الملفات', { op: 'close' })] },
+  'notify-os': { key: 'notify-os', title: 'إشعارات النظام', tools: [tool('close', 'إغلاق تجربة الإشعار', { op: 'close' })] },
+  'toast-inapp': {
+    key: 'toast-inapp', title: 'التنبيهات الداخلية',
+    tools: [tool('toast-event', 'تسجيل حالة التنبيه', {
+      op: 'toast-event', event: 'start', toastId: 'toast-sample', status: 'Loading', text: 'جارٍ التحميل',
+    }), close],
+  },
 };
 
 const allowedOperations = Object.fromEntries(
@@ -99,7 +112,7 @@ const allowedOperations = Object.fromEntries(
 
 export const PLAYGROUND_REGISTRY: Readonly<Record<CatalogEntryKey, PlaygroundDefinition>> = definitions;
 
-export const homeControlOperations: ReadonlySet<PlaygroundOperation> = new Set(['minimize', 'maximize', 'restore', 'close']);
+export const homeControlOperations: ReadonlySet<PlaygroundOperation> = new Set(['minimize', 'maximize', 'restore', 'close', 'reveal-worker']);
 
 export const controlSchemaForRole = (role: 'home' | CatalogEntryKey) => controlSchema.superRefine((command, context) => {
   const allowed = role === 'home' ? homeControlOperations : allowedOperations[role];

@@ -15,6 +15,9 @@ export type AppMachineEvent =
 
 export const initialAppMachineSnapshot: AppMachineSnapshot = { state: 'boot' };
 
+export const mayOpenWindowRoute = (state: AppState, isDevelopment: boolean): boolean =>
+  isDevelopment || state === 'workbench';
+
 export const reduceAppMachine = (
   current: AppMachineSnapshot,
   event: AppMachineEvent,

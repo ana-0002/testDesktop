@@ -15,6 +15,8 @@ const installLabApi = (): void => {
       openWindow: vi.fn(),
       sendControl: vi.fn(),
       onWindowCommand: vi.fn(() => () => undefined),
+      onWindowState: vi.fn(() => () => undefined),
+      getWindowState: vi.fn(async () => ({ maximized: false, minimized: false, alwaysOnTop: false, visible: true, bounds: { x: 0, y: 0, width: 900, height: 600 }, linked: false, capability: 'native' })),
       showMessage: vi.fn(),
       openFileDialog: vi.fn(),
       sendNotification: vi.fn(),
@@ -32,7 +34,7 @@ describe('صفحة التجربة الموحدة', () => {
     installLabApi();
     const user = userEvent.setup();
     render(
-      <MemoryRouter initialEntries={['/window/csharp-standard']}>
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }} initialEntries={['/window/csharp-standard']}>
         <Routes><Route path="/window/:key" element={<DynamicWindowPage />} /></Routes>
       </MemoryRouter>,
     );
@@ -51,7 +53,7 @@ describe('صفحة التجربة الموحدة', () => {
   it('بيرفض مفتاحًا مجهولًا برسالة عربية من غير تحويله لمسار خارجي', () => {
     installLabApi();
     render(
-      <MemoryRouter initialEntries={['/window/../../etc/passwd']}>
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }} initialEntries={['/window/../../etc/passwd']}>
         <Routes>
           <Route path="/window/:key" element={<DynamicWindowPage />} />
           <Route path="*" element={<UnknownWindowView />} />
@@ -61,5 +63,17 @@ describe('صفحة التجربة الموحدة', () => {
 
     expect(screen.getByRole('alert').textContent).toContain('مش موجودة');
     expect(screen.getByRole('button', { name: 'الرجوع للرئيسية' })).toBeTruthy();
+  });
+
+  it('بيربط صفحات Electron بالمكونات الخاصة من غير ما يرجع للأدوات العامة', () => {
+    installLabApi();
+    render(
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }} initialEntries={['/window/electron-native']}>
+        <Routes><Route path="/window/:key" element={<DynamicWindowPage />} /></Routes>
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('region', { name: 'تجربة نافذة النظام الأصلية' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'تبديل التثبيت' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'تثبيت في المقدمة' })).toBeNull();
   });
 });

@@ -4,6 +4,7 @@ import {
   baseTemplateSchema,
   controlSchemaForRole,
   internalOnboardingRequestSchema,
+  internalWindowStateRequestSchema,
   requestSchemas,
 } from '../src/shared/ipc.schemas';
 import { CATALOG_KEYS, INTERACTION_KEYS } from '../src/shared/ipc.types';
@@ -14,7 +15,7 @@ import type {
   OnboardingAction,
   WindowRole,
 } from '../src/shared/ipc.types';
-import { INTERNAL_BASE_TEMPLATE_CHANNEL, INTERNAL_ONBOARDING_CHANNEL } from '../src/shared/ipc.types';
+import { INTERNAL_BASE_TEMPLATE_CHANNEL, INTERNAL_ONBOARDING_CHANNEL, INTERNAL_WINDOW_STATE_CHANNEL } from '../src/shared/ipc.types';
 import { WindowManager } from './window-manager';
 
 type RequestChannel = keyof IpcRequestMap;
@@ -42,9 +43,9 @@ const windowRoles: WindowRole[] = [...CATALOG_KEYS, ...INTERACTION_KEYS];
 const requiredRoles: Record<RequestChannel, readonly WindowRole[]> = {
   'window:open': ['home'],
   'window:control': ['home', ...windowRoles],
-  'dialog:message': ['home', ...windowRoles],
-  'dialog:file': ['home', ...windowRoles],
-  'notify:os': ['home', ...windowRoles],
+  'dialog:message': ['home', 'dialog-message', 'dialog-file'],
+  'dialog:file': ['home', 'dialog-file'],
+  'notify:os': ['home', 'notify-os'],
   'worker:task': ['home', 'electron-worker'],
 };
 
@@ -135,5 +136,15 @@ export const registerIpcHandlers = (
     const role = manager.roleForSender(event.sender, event.senderFrame);
     if (role !== 'csharp-inherited' || !winFormsHandlers) throw new Error('الطلب مرفوض.');
     return baseTemplateSchema.parse(winFormsHandlers.getBaseTemplate());
+  });
+
+  ipcMain.handle(INTERNAL_WINDOW_STATE_CHANNEL, (event, payload: unknown) => {
+    const role = manager.roleForSender(event.sender, event.senderFrame);
+    if (!role) throw new Error('الطلب مرفوض.');
+    const parsed = internalWindowStateRequestSchema.safeParse(payload);
+    if (!parsed.success) throw new Error('طلب حالة النافذة غير صالح.');
+    const state = manager.getWindowStateForSender(event.sender.id);
+    if (!state) throw new Error('النافذة مش متاحة.');
+    return state;
   });
 };

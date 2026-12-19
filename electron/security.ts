@@ -3,7 +3,8 @@ import type { Session, WebContents } from 'electron';
 const securedSessions = new WeakSet<Session>();
 
 const contentSecurityPolicy = (development: boolean): string => {
-  const scriptSources = development ? "'self' 'unsafe-eval'" : "'self'";
+  // React بيحتاج preamble مضمّن للتحديث السريع في التطوير بس.
+  const scriptSources = development ? "'self' 'unsafe-inline'" : "'self'";
   const styleSources = development ? "'self' 'unsafe-inline'" : "'self'";
   const connectSources = development
     ? "'self' http://127.0.0.1:5173 ws://127.0.0.1:5173"

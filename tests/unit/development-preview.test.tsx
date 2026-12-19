@@ -2,9 +2,14 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../src/renderer/App';
+import { mayOpenWindowRoute } from '../../src/renderer/state/app-machine';
 import type { AppStateSnapshot, EnvironmentReport, LabApi } from '../../src/shared/ipc.types';
 
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  vi.unstubAllEnvs();
+  window.location.hash = '#/';
+});
 
 const environment: EnvironmentReport = {
   platform: 'linux',
@@ -54,5 +59,12 @@ describe('معاينة التطوير', () => {
     expect(screen.getByText(/دي معاينة تطوير محلية بس/)).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'استكشف تجارب النوافذ والتفاعلات' })).toBeTruthy();
     expect(screen.getByLabelText('حالة المختبر').textContent).toContain('غير متاح');
+  });
+
+  it('بيقفل روابط التجارب المباشرة قبل مساحة العمل في الإنتاج', () => {
+    expect(mayOpenWindowRoute('failure', false)).toBe(false);
+    expect(mayOpenWindowRoute('terms', false)).toBe(false);
+    expect(mayOpenWindowRoute('workbench', false)).toBe(true);
+    expect(mayOpenWindowRoute('failure', true)).toBe(true);
   });
 });

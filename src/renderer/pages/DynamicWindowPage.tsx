@@ -12,6 +12,15 @@ import { W02Modal } from '../playgrounds/winforms/W02Modal';
 import { W03MdiContainer } from '../playgrounds/winforms/W03MdiContainer';
 import { W04Inherited } from '../playgrounds/winforms/W04Inherited';
 import { W05Shaped } from '../playgrounds/winforms/W05Shaped';
+import { W06Native } from '../playgrounds/electron/W06Native';
+import { W07Frameless } from '../playgrounds/electron/W07Frameless';
+import { W08Linked } from '../playgrounds/electron/W08Linked';
+import { W09Overlay } from '../playgrounds/electron/W09Overlay';
+import { W10Worker } from '../playgrounds/electron/W10Worker';
+import { D01MessageBox } from '../playgrounds/interactions/D01MessageBox';
+import { D02FileDialogs } from '../playgrounds/interactions/D02FileDialogs';
+import { D03OsNotification } from '../playgrounds/interactions/D03OsNotification';
+import { D04Toasts } from '../playgrounds/interactions/D04Toasts';
 
 const LivePlayground = ({ entry }: { entry: CatalogEntry }) => {
   const definition = PLAYGROUND_REGISTRY[entry.key];
@@ -60,6 +69,8 @@ export const DynamicWindowPage = () => {
   }
 
   const isWinFormsSimulation = ['csharp-standard', 'csharp-modal', 'csharp-mdi', 'csharp-inherited', 'csharp-shaped'].includes(entry.key);
+  const isElectronWindow = ['electron-native', 'electron-frameless', 'electron-linked', 'electron-overlay', 'electron-worker'].includes(entry.key);
+  const isDedicatedInteraction = ['dialog-message', 'dialog-file', 'notify-os', 'toast-inapp'].includes(entry.key);
   const isShapedWindow = entry.key === 'csharp-shaped';
   const simulation = (() => {
     switch (entry.key) {
@@ -68,6 +79,15 @@ export const DynamicWindowPage = () => {
       case 'csharp-mdi': return <W03MdiContainer />;
       case 'csharp-inherited': return <W04Inherited />;
       case 'csharp-shaped': return <W05Shaped />;
+      case 'electron-native': return <W06Native />;
+      case 'electron-frameless': return <W07Frameless />;
+      case 'electron-linked': return <W08Linked />;
+      case 'electron-overlay': return <W09Overlay />;
+      case 'electron-worker': return <W10Worker />;
+      case 'dialog-message': return <D01MessageBox />;
+      case 'dialog-file': return <D02FileDialogs />;
+      case 'notify-os': return <D03OsNotification />;
+      case 'toast-inapp': return <D04Toasts />;
       default: return null;
     }
   })();
@@ -94,7 +114,9 @@ export const DynamicWindowPage = () => {
         </ul>
       </section> : null}
 
-      {isWinFormsSimulation ? <section className="live-playground" aria-label="أدوات التجربة الحية">{simulation}</section> : <LivePlayground entry={entry} />}
+      {isWinFormsSimulation || isElectronWindow
+        ? <section className="live-playground" aria-label="أدوات التجربة الحية">{simulation}</section>
+        : isDedicatedInteraction ? simulation : <LivePlayground entry={entry} />}
       {!isShapedWindow ? <CodeCompare entry={entry} /> : null}
     </main>
   );

@@ -1,3 +1,5 @@
+import type { OnboardingAction, OnboardingSessionDTO } from './onboarding.types';
+
 export const CATALOG_KEYS = [
   'csharp-standard',
   'csharp-modal',
@@ -28,6 +30,20 @@ export type ColorTheme = 'light' | 'dark';
 export type StructuralStyle = 'winforms-classic' | 'electron-modern' | 'compact-workbench' | 'high-clarity';
 export type BaseTemplate = 'classic' | 'modern-base';
 export type ModalChoice = 'OK' | 'Cancel' | 'Retry';
+export type CapabilityStatus = 'native' | 'simulated' | 'unavailable';
+
+export interface WindowStateSnapshot {
+  maximized: boolean;
+  minimized: boolean;
+  alwaysOnTop: boolean;
+  visible: boolean;
+  bounds: { x: number; y: number; width: number; height: number };
+  linked: boolean;
+  capability: CapabilityStatus;
+  note?: string;
+}
+
+export type ToastStatus = 'Loading' | 'Success' | 'Error';
 
 export type Control =
   | { op: 'open-extra' }
@@ -36,12 +52,14 @@ export type Control =
   | { op: 'mdi-event'; event: 'add' | 'cascade' | 'tile' | 'minimize' | 'restore' | 'closeAll' }
   | { op: 'template-toggle' }
   | { op: 'shape-radius'; radius: number }
+  | { op: 'reveal-worker' }
   | { op: 'pin'; enabled: boolean }
   | { op: 'maximize' | 'minimize' | 'restore' | 'close' }
   | { op: 'title-style'; style: 'windows' | 'macos' }
   | { op: 'detach' | 'reset' }
   | { op: 'opacity'; value: number }
   | { op: 'pass5s' }
+  | { op: 'toast-event'; event: 'start' | 'finish'; toastId: string; status: ToastStatus; text: string }
   | { op: 'reveal' | 'hide' };
 
 export type MessageType = 'info' | 'warning' | 'error' | 'question';
@@ -82,6 +100,7 @@ export interface TaskEvent {
   done: number;
   total: number;
   pct: number;
+  sum?: number;
   reason?: string;
 }
 export interface LogEntry {
@@ -118,17 +137,15 @@ export interface AppStateSnapshot {
     style: StructuralStyle;
     dir: Direction;
   };
-  onboarding: {
-    termsAccepted: boolean;
-    setupCompleted: boolean;
-    learnerAlias: string;
-  };
+  onboarding: OnboardingSessionDTO;
 }
 
 export interface LabApi {
   openWindow: (key: CatalogEntryKey) => void;
   sendControl: (command: Control) => void;
   onWindowCommand: (callback: (command: Control) => void) => () => void;
+  onWindowState: (callback: (state: WindowStateSnapshot) => void) => () => void;
+  getWindowState: () => Promise<WindowStateSnapshot>;
   showMessage: (request: MessageReq) => Promise<MessageResult>;
   openFileDialog: (request: FileReq) => Promise<FileResult>;
   sendNotification: (notice: Notice) => void;
@@ -140,18 +157,11 @@ export interface LabApi {
   getInheritedTemplate: () => Promise<BaseTemplate>;
 }
 
-export type OnboardingAction =
-  | { action: 'accept-terms' }
-  | { action: 'continue-login' }
-  | { action: 'complete-setup'; learnerAlias?: string }
-  | { action: 'retry-environment' };
-
-export type InternalOnboardingRequest =
-  | { op: 'get-state' }
-  | { op: 'advance'; action: OnboardingAction };
+export type { InternalOnboardingRequest, OnboardingAction, OnboardingSessionDTO } from './onboarding.types';
 
 export const INTERNAL_ONBOARDING_CHANNEL = 'internal:onboarding' as const;
 export const INTERNAL_BASE_TEMPLATE_CHANNEL = 'internal:base-template' as const;
+export const INTERNAL_WINDOW_STATE_CHANNEL = 'internal:window-state' as const;
 
 export interface IpcRequestMap {
   'window:open': { key: CatalogEntryKey };
@@ -167,4 +177,4 @@ export interface IpcResponseMap {
   'dialog:file': FileResult;
 }
 
-export type IpcChannel = keyof IpcRequestMap | 'console:log' | 'window:command';
+export type IpcChannel = keyof IpcRequestMap | 'console:log' | 'window:command' | 'window:state';

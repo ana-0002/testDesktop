@@ -4,6 +4,7 @@ import { CatalogCard } from '../components/CatalogCard';
 import { Dialog } from '../components/ui/dialog';
 import { WINDOWS_CATALOG } from '../../shared/windows-catalog';
 import type { CatalogEntry, CatalogGroup } from '../../shared/catalog.types';
+import { W10Worker } from '../playgrounds/electron/W10Worker';
 
 export const HomePage = ({ previewOnly = false }: { previewOnly?: boolean }) => {
   const [selectedGroup, setSelectedGroup] = useState<CatalogGroup>('winforms');
@@ -40,6 +41,7 @@ export const HomePage = ({ previewOnly = false }: { previewOnly?: boolean }) => 
       >
         {selectedEntry ? (
           <div className="catalog-details">
+            {selectedEntry.key === 'electron-worker' ? <W10Worker homeContext /> : null}
             <p>{selectedEntry.overview}</p>
             {selectedEntry.simulationBoundary ? <p>{selectedEntry.simulationBoundary}</p> : null}
             <ul>{selectedEntry.controls.map((control) => <li key={control}>{control}</li>)}</ul>

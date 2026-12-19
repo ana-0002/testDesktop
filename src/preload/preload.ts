@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron';
-import { INTERNAL_BASE_TEMPLATE_CHANNEL, INTERNAL_ONBOARDING_CHANNEL } from '../shared/ipc.types';
+import { INTERNAL_BASE_TEMPLATE_CHANNEL, INTERNAL_ONBOARDING_CHANNEL, INTERNAL_WINDOW_STATE_CHANNEL } from '../shared/ipc.types';
 import type {
   FileReq,
   FileResult,
@@ -16,6 +16,7 @@ import {
   messageResultSchema,
   taskEventSchema,
   baseTemplateSchema,
+  windowStateSchema,
 } from '../shared/ipc.schemas';
 
 const subscribe = <T>(channel: string, callback: (payload: T) => void, parse: (value: unknown) => T): (() => void) => {
@@ -34,6 +35,8 @@ const api: LabApi = {
   openWindow: (key: CatalogEntryKey) => ipcRenderer.send('window:open', { key }),
   sendControl: (command) => ipcRenderer.send('window:control', command),
   onWindowCommand: (callback: (command: Control) => void) => subscribe('window:command', callback, (value) => controlSchema.parse(value)),
+  onWindowState: (callback) => subscribe('window:state', callback, (value) => windowStateSchema.parse(value)),
+  getWindowState: async () => windowStateSchema.parse(await ipcRenderer.invoke(INTERNAL_WINDOW_STATE_CHANNEL, { op: 'get-state' })),
   showMessage: async (request) => messageResultSchema.parse(await ipcRenderer.invoke('dialog:message', request)),
   openFileDialog: async (request) => fileResultSchema.parse(await ipcRenderer.invoke('dialog:file', request)),
   sendNotification: (notice) => ipcRenderer.send('notify:os', notice),

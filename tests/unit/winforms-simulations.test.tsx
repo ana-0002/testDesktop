@@ -19,6 +19,7 @@ const installLabApi = (): void => {
     configurable: true,
     value: {
       openWindow: vi.fn(), sendControl: vi.fn(), onWindowCommand: vi.fn(() => () => undefined),
+      onWindowState: vi.fn(() => () => undefined), getWindowState: vi.fn(async () => ({ maximized: false, minimized: false, alwaysOnTop: false, visible: true, bounds: { x: 0, y: 0, width: 900, height: 600 }, linked: false, capability: 'native' })),
       showMessage: vi.fn(), openFileDialog: vi.fn(), sendNotification: vi.fn(), startWorkerTask: vi.fn(),
       onWorkerEvent: vi.fn(() => () => undefined), onConsoleLog: vi.fn(() => () => undefined),
       getAppBootState: vi.fn(), advanceOnboarding: vi.fn(), getInheritedTemplate: vi.fn(async () => 'classic'),
@@ -102,6 +103,7 @@ describe('محاكيات نماذج WinForms', () => {
           callbacks.push(callback);
           return () => undefined;
         }),
+        onWindowState: vi.fn(() => () => undefined), getWindowState: vi.fn(async () => ({ maximized: false, minimized: false, alwaysOnTop: false, visible: true, bounds: { x: 0, y: 0, width: 900, height: 600 }, linked: false, capability: 'native' })),
         showMessage: vi.fn(), openFileDialog: vi.fn(), sendNotification: vi.fn(), startWorkerTask: vi.fn(),
         onWorkerEvent: vi.fn(() => () => undefined), onConsoleLog: vi.fn(() => () => undefined),
         getAppBootState: vi.fn(), advanceOnboarding: vi.fn(), getInheritedTemplate: vi.fn(async () => 'classic'),
@@ -122,6 +124,7 @@ describe('محاكيات نماذج WinForms', () => {
       configurable: true,
       value: {
         openWindow: vi.fn(), sendControl: vi.fn(), onWindowCommand: vi.fn(() => () => undefined),
+        onWindowState: vi.fn(() => () => undefined), getWindowState: vi.fn(async () => ({ maximized: false, minimized: false, alwaysOnTop: false, visible: true, bounds: { x: 0, y: 0, width: 900, height: 600 }, linked: false, capability: 'native' })),
         showMessage: vi.fn(), openFileDialog: vi.fn(), sendNotification: vi.fn(), startWorkerTask: vi.fn(),
         onWorkerEvent: vi.fn(() => () => undefined), onConsoleLog: vi.fn(() => () => undefined),
         getAppBootState: vi.fn(), advanceOnboarding: vi.fn(), getInheritedTemplate: vi.fn(async () => 'modern-base'),

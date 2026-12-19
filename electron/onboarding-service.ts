@@ -20,6 +20,8 @@ export class OnboardingService {
 
   public constructor(private readonly readEnvironment: () => EnvironmentReport) {}
 
+  public isWorkbenchReady = (): boolean => this.state === 'workbench';
+
   public getAppBootState = async (): Promise<AppStateSnapshot> => {
     if (this.state === 'boot') {
       this.state = transition(this.state, 'environment-check');

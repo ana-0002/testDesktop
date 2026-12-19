@@ -7,13 +7,13 @@
 
 ## المرحلة أ: معالجات النظام في Main (`D01`, `D02`, `D03`)
 
-- [ ] **`T801`** — تنفيذ معالج `dialog:message` (`D01`) في `electron/dialog-handlers.ts`: دعم الأنواع الأربعة، `buttons: ['Yes', 'No', 'Cancel']`، `cancelId: 2`، وخانة الاختيار مع تسجيل النتيجة الفعلية في `event-logger.ts` بدون حفظ دائم للخانة.
+- [x] **`T801`** — تنفيذ معالج `dialog:message` (`D01`) في `electron/dialog-handlers.ts`: دعم الأنواع الأربعة، `buttons: ['Yes', 'No', 'Cancel']`، `cancelId: 2`، وخانة الاختيار مع تسجيل النتيجة الفعلية في `event-logger.ts` بدون حفظ دائم للخانة.
   - **الملفات:** `electron/dialog-handlers.ts`, `electron/main.ts`
   - **تغطّي:** `FR-001`, `Q-008-02`, `AC-008-01`
-- [ ] **`T802`** `[P]` — تنفيذ معالج `dialog:file` (`D02`) للأوضاع الأربعة (`open-single`, `open-multi`, `open-dir`, `save`) مع توحيد نتيجة الإلغاء `{ canceled: true, paths: [] }` وربط `#reqId` في السجل ومنع أي كتابة على القرص.
+- [x] **`T802`** `[P]` — تنفيذ معالج `dialog:file` (`D02`) للأوضاع الأربعة (`open-single`, `open-multi`, `open-dir`, `save`) مع توحيد نتيجة الإلغاء `{ canceled: true, paths: [] }` وربط `#reqId` في السجل ومنع أي كتابة على القرص.
   - **الملفات:** `electron/dialog-handlers.ts`
   - **تغطّي:** `FR-002`, `EC-001`, `Q-008-01`, `AC-008-02`
-- [ ] **`T803`** `[P]` — تنفيذ معالج `notify:os` (`D03`) في `electron/notify-handler.ts`: تطبيق إعدادات Windows الخاصة بـ`app.setAppUserModelId` على Windows فقط، وفحص `Notification.isSupported()` ومتطلبات المنصة الحالية، وإرجاع `unsupported` لما يلزم، وحل `iconKey` محليًا، وحفظ مراجع الإشعارات النشطة ورصد الأحداث الحقيقية بمعرّف الإشعار.
+- [x] **`T803`** `[P]` — تنفيذ معالج `notify:os` (`D03`) في `electron/notify-handler.ts`: تطبيق إعدادات Windows الخاصة بـ`app.setAppUserModelId` على Windows فقط، وفحص `Notification.isSupported()` ومتطلبات المنصة الحالية، وإرجاع `unsupported` لما يلزم، وحل `iconKey` محليًا، وحفظ مراجع الإشعارات النشطة ورصد الأحداث الحقيقية بمعرّف الإشعار.
   - **الملفات:** `electron/notify-handler.ts`, `electron/main.ts`, `assets/icons/*`
   - **تغطّي:** `FR-003`, `NFR-001`, `EC-002`, `AC-008-03`
 
@@ -21,10 +21,10 @@
 
 ## المرحلة ب: واجهات التفاعل الأربعة ومسار الدمج
 
-- [ ] **`T804`** `[D: T801, T802, T803]` — بناء واجهات `D01MessageBox.tsx` و`D02FileDialogs.tsx` و`D03OsNotification.tsx` وربطها بالـ `PLAYGROUND_REGISTRY` و`DynamicWindowPage`.
+- [x] **`T804`** `[D: T801, T802, T803]` — بناء واجهات `D01MessageBox.tsx` و`D02FileDialogs.tsx` و`D03OsNotification.tsx` وربطها بالـ `PLAYGROUND_REGISTRY` و`DynamicWindowPage`.
   - **الملفات:** `src/renderer/playgrounds/interactions/D01MessageBox.tsx`, `D02FileDialogs.tsx`, `D03OsNotification.tsx`, `src/shared/playground-registry.ts`
   - **تغطّي:** `FR-001`, `FR-002`, `FR-003`
-- [ ] **`T805`** `[P]` — بناء نظام التنبيهات الداخلية `ToastContainer.tsx` وتجربة `D04Toasts.tsx` (`Loading` ← `Success`/`Error` بنفس المعرّف، أيقونة + نص، `aria-live="polite"`، تنظيف المؤقتات عند `unmount`، وبث حدث تجربة إلى `console:log` بدون `notify:os`) + زر سيناريو الدمج الكامل (`file -> message -> toast -> log`).
+- [x] **`T805`** `[P]` — بناء نظام التنبيهات الداخلية `ToastContainer.tsx` وتجربة `D04Toasts.tsx` (`Loading` ← `Success`/`Error` بنفس المعرّف، أيقونة + نص، `aria-live="polite"`، تنظيف المؤقتات عند `unmount`، وبث حدث تجربة إلى `console:log` بدون `notify:os`) + زر سيناريو الدمج الكامل (`file -> message -> toast -> log`).
   - **الملفات:** `src/renderer/components/ToastContainer.tsx`, `src/renderer/playgrounds/interactions/D04Toasts.tsx`
   - **تغطّي:** `FR-004`, `FR-005`, `NFR-002`, `EC-003`, `AC-008-04`
 

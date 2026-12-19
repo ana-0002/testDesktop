@@ -5,7 +5,9 @@ node_modules/
 dist/
 out/
 build/
+build-worker/
 release/
+resources/worker/
 *.tsbuildinfo
 
 # ملفات Electron/التشغيل

@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useState } from 'react';
-import { HashRouter, Route, Routes } from 'react-router-dom';
-import { initialAppMachineSnapshot, reduceAppMachine } from './state/app-machine';
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { initialAppMachineSnapshot, mayOpenWindowRoute, reduceAppMachine } from './state/app-machine';
+import type { OnboardingAction } from '../shared/onboarding.types';
 import { ThemeProvider } from './theme/theme-provider';
 import { ThemeDock } from './theme/theme-dock';
 import { SpecialFlowLayout } from './layouts/SpecialFlowLayout';
@@ -8,20 +9,18 @@ import { WorkbenchLayout } from './layouts/WorkbenchLayout';
 import { HomePage } from './pages/HomePage';
 import { DynamicWindowPage } from './pages/DynamicWindowPage';
 import { UnknownWindowView } from './pages/UnknownWindowView';
-
-const stateLabels = {
-  boot: 'جاري تشغيل المختبر',
-  'environment-check': 'جاري فحص البيئة',
-  terms: 'الشروط والأحكام',
-  login: 'تسجيل الدخول',
-  setup: 'الإعداد الأولي',
-  workbench: 'مساحة العمل',
-  failure: 'تعذر تشغيل المختبر',
-} as const;
+import { BootPage } from './pages/onboarding/BootPage';
+import { EnvCheckPage } from './pages/onboarding/EnvCheckPage';
+import { FailurePage } from './pages/onboarding/FailurePage';
+import { TermsPage } from './pages/onboarding/TermsPage';
+import { LoginPage } from './pages/onboarding/LoginPage';
+import { SetupPage } from './pages/onboarding/SetupPage';
+import { AssistanceModal } from './pages/AssistanceModal';
 
 const Home = () => {
   const [machine, dispatch] = useReducer(reduceAppMachine, initialAppMachineSnapshot);
   const [developmentPreview, setDevelopmentPreview] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
 
   useEffect(() => {
     dispatch({ type: 'check-environment' });
@@ -38,6 +37,12 @@ const Home = () => {
     window.lab.advanceOnboarding({ action: 'retry-environment' })
       .then((snapshot) => dispatch({ type: 'restore', snapshot }))
       .catch(() => dispatch({ type: 'fail', reason: 'فشلت إعادة فحص البيئة.' }));
+  };
+
+  const advance = (action: OnboardingAction): void => {
+    window.lab.advanceOnboarding(action)
+      .then((snapshot) => dispatch({ type: 'restore', snapshot }))
+      .catch(() => dispatch({ type: 'fail', reason: 'تعذر إكمال خطوة التهيئة الحالية.' }));
   };
 
   const reasons = machine.environment?.incompatibilityReasons ?? [];
@@ -58,56 +63,60 @@ const Home = () => {
     );
   }
 
+  const content = machine.state === 'boot'
+    ? <BootPage />
+    : machine.state === 'environment-check'
+      ? <EnvCheckPage />
+      : machine.state === 'terms'
+        ? <TermsPage onAccept={() => advance({ action: 'accept-terms' })} />
+        : machine.state === 'login'
+          ? <LoginPage onContinue={() => advance({ action: 'continue-login' })} />
+          : machine.state === 'setup'
+            ? <SetupPage onComplete={(learnerAlias) => advance({ action: 'complete-setup', learnerAlias })} />
+            : <FailurePage
+              environment={machine.environment}
+              reason={machine.failureReason ?? reasons[0]}
+              onRetry={retryEnvironment}
+              onHelp={() => setHelpOpen(true)}
+              onDevelopmentPreview={import.meta.env.DEV ? () => setDevelopmentPreview(true) : undefined}
+            />;
+
   return (
     <SpecialFlowLayout>
       <main className="special-flow" dir="rtl">
         <header className="special-flow__header">
           <p>المختبر التفاعلي لنوافذ سطح المكتب</p>
-          <h1>{stateLabels[machine.state]}</h1>
         </header>
-        <section aria-live="polite" className="special-flow__content">
-          {machine.state === 'boot' || machine.state === 'environment-check' ? (
-            <p>بنراجع توافق النظام والقدرات المطلوبة قبل بدء الجلسة.</p>
-          ) : null}
-          {machine.state === 'failure' ? (
-            <>
-              <p>{machine.failureReason ?? 'البيئة الحالية غير مؤهلة لتشغيل كل مكونات المختبر.'}</p>
-              {reasons.length > 0 ? (
-                <ul>
-                  {reasons.map((reason) => <li key={reason}>{reason}</li>)}
-                </ul>
-              ) : null}
-              {machine.environment ? (
-                <dl>
-                  <dt>النظام والمعمارية</dt>
-                  <dd dir="ltr">{machine.environment.platform} / {machine.environment.arch}</dd>
-                  <dt>جلسة العرض</dt>
-                  <dd dir="ltr">{machine.environment.displaySession}</dd>
-                  <dt>Realm</dt>
-                  <dd>غير متاح لحد اكتمال التأهيل</dd>
-                </dl>
-              ) : null}
-              <button type="button" onClick={retryEnvironment}>إعادة فحص البيئة</button>
-              {import.meta.env.DEV ? (
-                <button type="button" onClick={() => setDevelopmentPreview(true)}>فتح معاينة التطوير</button>
-              ) : null}
-            </>
-          ) : null}
-          {machine.state === 'terms' || machine.state === 'login' || machine.state === 'setup' ? (
-            <p>المسار ده هيتاح بعد استكمال خدمات التهيئة.</p>
-          ) : null}
-        </section>
+        {content}
+        {machine.state === 'failure' ? (
+          <AssistanceModal open={helpOpen} environment={machine.environment} onClose={() => setHelpOpen(false)} />
+        ) : null}
       </main>
     </SpecialFlowLayout>
   );
 };
 
+const ProtectedWindowPage = () => {
+  const [allowed, setAllowed] = useState<boolean | undefined>();
+
+  useEffect(() => {
+    window.lab.getAppBootState()
+      .then((snapshot) => setAllowed(mayOpenWindowRoute(snapshot.state, import.meta.env.DEV)))
+      .catch(() => setAllowed(false));
+  }, []);
+
+  if (allowed === undefined) {
+    return <SpecialFlowLayout><main className="special-flow" dir="rtl"><p role="status">بنتحقق من صلاحية فتح التجربة.</p></main></SpecialFlowLayout>;
+  }
+  return allowed ? <DynamicWindowPage /> : <Navigate to="/" replace />;
+};
+
 export const App = () => (
   <ThemeProvider>
-    <HashRouter>
+    <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/window/:key" element={<DynamicWindowPage />} />
+        <Route path="/window/:key" element={<ProtectedWindowPage />} />
         <Route path="*" element={<UnknownWindowView />} />
       </Routes>
       <ThemeDock />

@@ -23,5 +23,8 @@ describe('سجل أدوات التجارب والتحقق حسب الدور', ()
     expect(controlSchemaForRole('csharp-standard').safeParse({ op: 'result', result: 'OK' }).success).toBe(false);
     expect(controlSchemaForRole('electron-overlay').safeParse({ op: 'opacity', value: 1.5 }).success).toBe(false);
     expect(controlSchemaForRole('home').safeParse({ op: 'pass5s' }).success).toBe(false);
+    const toastEvent = { op: 'toast-event', event: 'finish', toastId: 'toast-1', status: 'Success', text: 'اكتملت التجربة.' };
+    expect(controlSchemaForRole('toast-inapp').safeParse(toastEvent).success).toBe(true);
+    expect(controlSchemaForRole('electron-native').safeParse(toastEvent).success).toBe(false);
   });
 });
